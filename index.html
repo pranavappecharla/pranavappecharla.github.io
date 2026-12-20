@@ -46,8 +46,9 @@
 (function () {
   var d = document.documentElement, pref = null;
   d.classList.add('js');
+  if (window.WebGL2RenderingContext) d.classList.add('gl');
   try { pref = localStorage.getItem('theme-pref') || localStorage.getItem('theme'); } catch (e) {}
-  if (pref !== 'light' && pref !== 'dark') pref = 'auto';
+  if (pref !== 'light' && pref !== 'auto') pref = 'dark';                    // glass looks its best in the dark, so that's where a first visit starts
   d.setAttribute('data-theme-pref', pref);
   d.setAttribute('data-theme', pref === 'auto'
     ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : pref);
@@ -75,7 +76,7 @@
 
   --col:232px;
   --gap:48px;
-  --font:'Bricolage Grotesque','Helvetica Neue',Helvetica,Arial,sans-serif;
+  --font:'Bricolage Grotesque','Stand-in H','Stand-in A','Stand-in R',sans-serif;
   color-scheme:light;
 }
 [data-theme="dark"]{
@@ -118,7 +119,7 @@
 [data-zone="credentials"]{--bg:#FFC0A6;--accent:#85290A;--text:#0E1B20;--dim:#31424A;--faint:#42535A;--on-accent:#FFFFFF}
 [data-zone="profile"]{--bg:#FFD67C;--accent:#6B4300;--text:#0E1B20;--dim:#31424A;--faint:#42535A;--on-accent:#FFFFFF}
 [data-zone="contact"]{--bg:#0A4843;--accent:#7CF0DC;--text:#F1FBF9;--dim:#C5E2DD;--faint:#A9CFC8;--on-accent:#06302C;--surface:#14605A;--like:#FF8FA3}
-/* Dark keeps one near-black ground all the way down, so the ribbons and headings carry the color. */
+/* Dark keeps one near-black ground all the way down, so the glass and headings carry the color. */
 [data-theme="dark"] [data-zone]{--bg:#0B0D13;--surface:#171A23;--text:#F4F6FB;--dim:#C0C6D4;--faint:#9DA5B6;--on-accent:#0B0D13;--mark-base:#8B93A5;--like:#FF8FA3}
 [data-theme="dark"] [data-zone="hero"]{--accent:#5FE8D0}
 [data-theme="dark"] [data-zone="work"]{--accent:#8DB8FF}
@@ -143,17 +144,40 @@
 :root:not([data-theme]) .cover,:root:not([data-theme]) .cover span{color:var(--on-accent)}
 :root:not([data-theme]) .cover{background:var(--accent)}
 }
-/* Without JavaScript there is no canvas, so each section paints its own ground. */
-html:not(.js) main [data-zone]{background:var(--bg);box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(0 -100vmax)}
+/* Without JavaScript or WebGL there is no canvas, so each section paints its own ground. */
+html:not(.gl) main [data-zone]{background:var(--bg);box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(0 -100vmax)}
 
 .stage{position:absolute;inset:0;overflow:hidden;z-index:-1;pointer-events:none}
-.stage canvas,#fore{position:absolute;left:0;top:0;display:block}
-#fore{z-index:5;pointer-events:none}
-html:not(.js) :is(.stage,#fore){display:none}
+.stage canvas{position:absolute;left:0;top:0;display:block}
+html:not(.gl) .stage{display:none}
+
+/* The glass spine stands to the right of the text. Drag it here to twist it, click it to knock it. */
+.grip{display:none}
+/* On narrow screens there's no room beside the text, so it crosses these gaps between sections. */
+.form{display:none}
+.gl .form{display:block;height:min(84vw,400px);margin:0 calc(50% - 50vw);cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.gl :is(.form,.grip):active{cursor:grabbing}
+@media (max-width:1099.98px){
+  .gl .sec{padding-top:34px}
+  .gl .form{margin-bottom:6px}
+  .gl .hero .form{height:min(66vw,400px);margin-top:4px;margin-bottom:-18px}
+}
+@media (min-width:1100px){
+  .gl h1{font-size:min(14.4vw,25vh,232px)}
+  .gl .form{display:none}
+  .gl .grip{display:block;position:fixed;top:64px;right:0;bottom:0;left:70%;z-index:2;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+  .gl{--side:max(min(60px,4.4vw),50vw - 760px)}
+  .gl .wrap{max-width:none;margin:0;padding-left:var(--side);padding-right:max(30vw,100vw - var(--side) - 1060px)}
+  .gl .bar .wrap{padding-right:var(--side)}
+  .gl .actions{gap:14px}
+  .gl .pair{gap:14px}
+  .gl .mail{font-size:min(5.1vw,62px)}
+}
 
 /* ============================================================ BASE */
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:20px;-webkit-text-size-adjust:100%;scrollbar-gutter:stable}
+html.gl{scroll-padding-top:64px}
 html{background:#A9EBD9}
 [data-theme="dark"]{background:#0B0D13}
 body{
@@ -230,22 +254,34 @@ a{color:inherit}
 .tick{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .12s}
 .on > .tick,[aria-checked="true"] > .tick,.done .tick{stroke-dashoffset:0;transition:stroke-dashoffset .34s .08s var(--out)}
 html:not(.js) .tools{display:none}
+/* Short laptop screens: the name gives up some height so the buttons stay in view. */
+@media (min-width:1100px) and (max-height:860px){.gl .hero{padding-top:clamp(16px,9.6vh - 42px,80px)} .gl h1{font-size:min(13.2vw,22.5vh,232px)} .gl .hero-grid{margin-top:clamp(20px,4.2vh,44px)} .gl .hero .actions{margin-top:clamp(16px,2.9vh,30px)}}
+.pair{display:inline-flex;gap:22px}
+h3 a{display:inline-block}
+/* Matched to the web font's width, so nothing moves when it arrives. */
+@font-face{font-family:'Stand-in H';src:local('Helvetica Neue');size-adjust:103.5%;ascent-override:90%;descent-override:26%;line-gap-override:0%}
+@font-face{font-family:'Stand-in A';src:local('Arial');size-adjust:104.9%;ascent-override:89%;descent-override:26%;line-gap-override:0%}
+@font-face{font-family:'Stand-in R';src:local('Roboto');size-adjust:115.2%;ascent-override:81%;descent-override:24%;line-gap-override:0%}
+.nb{white-space:nowrap}
 kbd{font-family:inherit;font-size:13.5px;color:var(--faint)}
 
 /* ============================================================ HERO */
-.hero{padding:136px 0 130px}
+.hero{padding:80px 0 150px}
 h1{
   font-weight:800;font-variation-settings:'wdth' 84;
-  font-size:min(12.4vw,152px);line-height:.92;letter-spacing:-.018em;
+  font-size:min(20vw,27vh,232px);line-height:.88;letter-spacing:-.022em;
   margin-left:-.04em;
 }
+h1 .w{display:block;white-space:nowrap}
+/* With WebGL the name is drawn in three dimensions exactly where this text sits. */
+.gl h1{color:transparent}
 /* The name and first paragraph arrive once, on load. Nothing here waits for scroll. */
-.js h1 .w{display:inline-block;overflow:hidden;vertical-align:top;padding:.06em .05em .2em;margin:-.06em -.05em -.2em}
-.js h1 .w > span{display:inline-block;animation:rise .85s var(--out) both;animation-delay:calc(var(--i)*90ms)}
+.js:not(.gl) h1 .w{overflow:hidden;padding:.06em .05em .2em;margin:-.06em -.05em -.2em}
+.js:not(.gl) h1 .w > span{display:inline-block;animation:rise .85s var(--out) both;animation-delay:calc(var(--i)*90ms)}
 @keyframes rise{from{transform:translateY(112%) rotate(4deg)}to{transform:none}}
 .lede .w{display:inline-block;animation:word .5s var(--out) both;animation-delay:calc(240ms + var(--i)*16ms)}
 @keyframes word{from{opacity:0;transform:translateY(9px);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
-.hero-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px 72px;margin-top:44px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px 48px;margin-top:44px}
 .lede{font-size:21px;line-height:1.5;max-width:34em}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin-top:30px}
 .btn{
@@ -385,9 +421,9 @@ tbody th{font-weight:500}
 html:not(.js) :is(.live,.planner-wrap,.plus,.theme,.heart,.calm,.copy-mail,#saveCard,.cover .txt){display:none}
 h4{font-weight:700;font-size:21px;line-height:1.3;letter-spacing:-.01em}
 .live p{color:var(--dim);font-size:16px;margin-top:3px}
-.ribbonkey{display:none}
-@media (hover:hover) and (min-width:1240px){.live .ribbonkey{display:block;margin-top:24px;max-width:44em}.cells > div{cursor:default}}
-.live.loading .ribbonkey,.live.failed .ribbonkey{visibility:hidden}
+.spinekey{display:none}
+@media (hover:hover) and (min-width:1100px){.live .spinekey{display:block;margin-top:24px;max-width:44em}.cells > div{cursor:default}}
+.live.loading .spinekey,.live.failed .spinekey{visibility:hidden}
 .live .shimmer{
   width:max-content;max-width:100%;color:transparent;-webkit-background-clip:text;background-clip:text;
   background-image:linear-gradient(100deg,var(--faint) 38%,var(--text) 50%,var(--faint) 62%);background-size:260% 100%;
@@ -550,6 +586,10 @@ blockquote{font-weight:700;font-variation-settings:'wdth' 90;font-size:30px;line
 .plus.open .keys > *{visibility:visible;opacity:1;transform:translateY(calc(-8px - var(--i)*62px));transition:transform .5s var(--out),opacity .25s .12s,visibility 0s;transition-delay:calc(var(--i)*28ms),calc(90ms + var(--i)*28ms),0s}
 .plus.open .keys span{opacity:1;transform:translate(0,-50%);transition-delay:calc(130ms + var(--i)*40ms)}
 .plus a:focus-visible,.plus button:focus-visible{border-radius:50%}
+@media (max-width:1099.98px){
+  .plus{transition:opacity .25s,visibility 0s,transform .35s var(--out)}
+  .plus.away:not(.open){opacity:0;visibility:hidden;transform:scale(.6);transition:opacity .2s,visibility 0s .2s,transform .3s var(--out)}
+}
 
 footer .calm{color:var(--dim);font-weight:500;min-height:44px}
 footer .calm:hover{color:var(--text)}
@@ -622,8 +662,9 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
   .wrap{padding:0 20px}
   .bar .wrap{height:58px;gap:12px}
   .tool{height:44px;min-width:44px}
-  .hero{padding:92px 0 100px}
-  h1{font-size:20vw;line-height:.9}
+  .hero{padding:84px 0 90px}
+  .gl .hero{padding-top:44px}
+  h1{font-size:20vw}
   .hero-grid{margin-top:28px;gap:36px}
   .lede,.contact p,.feature .body .sub{font-size:19px}
   .facts > div{grid-template-columns:100px 1fr;gap:12px}
@@ -662,15 +703,20 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
 }
 
 /* ============================================================ PRINT */
+@media (max-width:1099.98px) and (max-height:700px){.gl .hero{padding-top:26px} .gl .hero .form{height:min(66vw,36vh)}}
+@media (max-width:340px){.bar .wrap{padding-left:14px;padding-right:14px}}
+@media (forced-colors:active){.gl h1{color:CanvasText}}
 @media print{
   @page{margin:14mm}
   :root,[data-theme="dark"]{--bg:#fff;--surface:#fff;--text:#000;--dim:#222;--faint:#444;--line:#ccc;--line-strong:#888;--accent:#0A766B;color-scheme:light}
   [data-zone]{--bg:#fff!important;--surface:#fff!important;--text:#000!important;--dim:#222!important;--faint:#444!important;--accent:#0A766B!important}
-  .stage,#fore,.calm,.bar,.skip,.hash,.toast,.pal,.actions,.chart details,blockquote,.live,.planner-wrap,.plus,.heart,.tongues,.row .said{display:none!important}
+  .stage,.form,.grip,.calm,.bar,.skip,.hash,.toast,.pal,.actions,.chart details,blockquote,.live,.planner-wrap,.plus,.heart,.tongues,.row .said{display:none!important}
   .deck{height:auto!important} .deck li,.cover{position:static;height:auto;transform:none!important;border:0;background:none;color:#000;padding:0}
+  html,body,main [data-zone]{background:#fff!important}
   body{font-size:10.5pt;line-height:1.4}
-  .wrap{max-width:none;padding:0}
-  .hero{padding:0 0 10pt} h1{font-size:30pt} .lede,.contact p{font-size:11pt}
+  .wrap{max-width:none!important;padding:0!important}
+  .gl .sec{padding:14pt 0 0}
+  .hero{padding:0 0 10pt} h1{font-size:30pt;color:#000!important} .lede,.contact p{font-size:11pt}
   .hero-grid{margin-top:10pt}
   .sec{padding:14pt 0 0} h2{font-size:15pt} h3{font-size:12pt} .feature h3{font-size:18pt} .mail{font-size:14pt}
   .row,.feature{padding:8pt 0} .row{break-inside:avoid} .shead{break-after:avoid}
@@ -681,7 +727,7 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
 <body>
 
 <div class="stage" id="stage" aria-hidden="true"><canvas id="sky"></canvas></div>
-<canvas id="fore" aria-hidden="true"></canvas>
+<div class="grip" id="grip" aria-hidden="true"></div>
 
 <a class="skip" href="#main">Skip to content</a>
 
@@ -726,21 +772,22 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
 
 <header class="hero" data-zone="hero">
   <h1><span class="w"><span style="--i:0">Pranav</span></span> <span class="w"><span style="--i:1">Appecharla</span></span></h1>
+  <div class="form" aria-hidden="true"></div>
   <div class="hero-grid">
     <div>
       <p class="lede">I’m a first-year computer science student at UMass Amherst, concentrating in artificial intelligence. I take projects from idea to a working release. The latest is Gapcast, which uses weekend trading to forecast where stocks will open on Monday.</p>
       <div class="actions">
         <a class="btn pri" href="resume.pdf" target="_blank" rel="noopener">View résumé</a>
         <button class="btn copy-mail" type="button"><span class="swap" aria-hidden="true"><svg class="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.500V5a2 2 0 0 1 2-2h8.500A1.5 1.5 0 0 1 15 4.500V5"/></svg><svg class="i-ok tick" viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg></span><span class="txt" aria-live="polite">Copy email</span></button>
-        <a class="link" href="https://github.com/pranavappecharla" target="_blank" rel="me noopener">GitHub</a>
-        <a class="link" href="https://linkedin.com/in/pranavappecharla" target="_blank" rel="me noopener">LinkedIn</a>
+        <span class="pair"><a class="link" href="https://github.com/pranavappecharla" target="_blank" rel="me noopener">GitHub</a>
+        <a class="link" href="https://linkedin.com/in/pranavappecharla" target="_blank" rel="me noopener">LinkedIn</a></span>
       </div>
     </div>
     <dl class="facts">
       <div><dt>Looking for</dt><dd>Summer 2027 internships in software and AI</dd></div>
       <div><dt>Studying</dt><dd>B.S. Computer Science, AI concentration, graduating December 2029</dd></div>
       <div><dt>Based in</dt><dd>Amherst, MA. Open to Boston, New York City, Worcester, remote and hybrid</dd></div>
-      <div><dt>Work status</dt><dd>International F-1 student, CPT-eligible from Summer 2027</dd></div>
+      <div><dt>Work status</dt><dd>International <span class="nb">F-1</span> student, <span class="nb">CPT-eligible</span> from Summer 2027</dd></div>
     </dl>
   </div>
 </header>
@@ -761,6 +808,7 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
 
 <!-- ============================================================ WORK -->
 <section class="sec" id="work" data-zone="work" aria-labelledby="h-work">
+  <div class="form" aria-hidden="true"></div>
   <div class="shead"><h2 id="h-work">Work</h2><a class="hash" href="#work" data-copy aria-label="Copy link to Work">#</a></div>
 
   <article class="feature" data-item="Gapcast" data-more="Monday open forecasts">
@@ -837,7 +885,7 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
         <div style="--i:10"><dt>Coinbase</dt><dd data-t="COIN"></dd><small></small></div>
         <div style="--i:11"><dt>S&amp;P 500</dt><dd data-t="SP500"></dd><small></small></div>
       </dl>
-      <p class="ribbonkey">The ribbons running through this page are these twelve stocks, and a wider ribbon means a bigger forecast. Point at a stock to pick out its ribbon in the margin.</p>
+      <p class="spinekey">The glass spine beside this page carries the forecasts. Point at a stock and its light runs up the cord for a higher open or down for a lower one, and faster for a bigger move.</p>
     </div>
   </article>
 
@@ -887,6 +935,7 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
 
 <!-- ============================================================ EXPERIENCE -->
 <section class="sec" id="experience" data-zone="experience" aria-labelledby="h-experience">
+  <div class="form" aria-hidden="true"></div>
   <div class="shead"><h2 id="h-experience">Experience</h2><a class="hash" href="#experience" data-copy aria-label="Copy link to Experience">#</a></div>
 
   <article class="row" data-item="AI and Python Intern" data-more="IIT Jammu">
@@ -894,7 +943,7 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
     <div class="body">
       <h3>AI and Python Intern, <a class="link" href="https://summerschool.iitjammu.ac.in/" target="_blank" rel="noopener">IIT Jammu Executive Programs</a></h3>
       <ul>
-        <li>Built and evaluated machine learning models in Python (NumPy, Pandas, scikit-learn) on multiple datasets, from preprocessing and feature engineering through training and error analysis.</li>
+        <li>Built and evaluated machine learning models in Python (NumPy, Pandas, <span class="nb">scikit-learn)</span> on multiple datasets, from preprocessing and feature engineering through training and error analysis.</li>
         <li>Presented results to IIT Jammu faculty in review sessions, as one of a small group of students selected for the pre-university program.</li>
       </ul>
     </div>
@@ -919,6 +968,7 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
 
 <!-- ============================================================ SKILLS -->
 <section class="sec" id="skills" data-zone="skills" aria-labelledby="h-skills">
+  <div class="form" aria-hidden="true"></div>
   <div class="shead"><h2 id="h-skills">Skills</h2><a class="hash" href="#skills" data-copy aria-label="Copy link to Skills">#</a></div>
   <div class="row"><h3 class="meta">Languages</h3><ul class="tags"><li>Python</li><li>Java</li><li>JavaScript</li><li>HTML</li><li>CSS</li><li>JSON</li></ul></div>
   <div class="row"><h3 class="meta">Data and AI</h3><ul class="tags"><li>Pandas</li><li>NumPy</li><li>scikit-learn</li><li>Data analysis</li><li>AI-assisted development (reviewing and validating generated code)</li></ul></div>
@@ -929,6 +979,7 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
 
 <!-- ============================================================ EDUCATION + CERTIFICATES -->
 <section class="sec" id="credentials" data-zone="credentials" aria-labelledby="h-credentials">
+  <div class="form" aria-hidden="true"></div>
   <div class="shead"><h2 id="h-credentials">Education and certificates</h2><a class="hash" href="#credentials" data-copy aria-label="Copy link to Education and certificates">#</a></div>
 
   <article class="row" data-item="University of Massachusetts Amherst" data-more="B.S. Computer Science">
@@ -984,6 +1035,7 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
 
 <!-- ============================================================ ABOUT -->
 <section class="sec" id="profile" data-zone="profile" aria-labelledby="h-profile">
+  <div class="form" aria-hidden="true"></div>
   <div class="shead"><h2 id="h-profile">About</h2><a class="hash" href="#profile" data-copy aria-label="Copy link to About">#</a></div>
   <div class="row">
     <div class="meta"><b>Languages</b>
@@ -1007,6 +1059,7 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
 
 <!-- ============================================================ CONTACT -->
 <section class="sec" id="contact" data-zone="contact" aria-labelledby="h-contact">
+  <div class="form" aria-hidden="true"></div>
   <div class="shead"><h2 id="h-contact">Contact</h2><a class="hash" href="#contact" data-copy aria-label="Copy link to Contact">#</a></div>
   <div class="contact">
     <p>I’m looking for a Summer 2027 internship, and I’m glad to be an extra pair of hands on a side project. Email is the fastest way to reach me. If a call is easier, pick a time on my calendar.</p>
@@ -1026,14 +1079,14 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
 <footer data-zone="contact">
   <span>Sai Pranav Appecharla Venkata</span>
   <button class="heart" id="heart" type="button" aria-pressed="false"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20.500S3.500 15.400 3.500 9.300A4.700 4.700 0 0 1 12 6.600a4.700 4.700 0 0 1 8.500 2.700c0 6.100-8.500 11.200-8.500 11.200z"/></svg></span><span class="txt">Like this site</span></button>
-  <button class="calm" id="calm" type="button">Pause the ribbons</button>
+  <button class="calm" id="calm" type="button">Pause the animation</button>
   <!-- Change this by hand when the content changes. -->
   <span>Updated December 2026</span>
 </footer>
 </main>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="6" result="b"/><feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="g"/><feComposite in="SourceGraphic" in2="g" operator="atop"/></filter></svg>
-<div class="plus" id="plus" data-zone="hero">
+<div class="plus away" id="plus" data-zone="hero">
   <div class="goo" aria-hidden="true"><i></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i></div>
   <div class="keys" id="plusKeys">
     <a style="--i:1" href="mailto:pranav.appecharla@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18a1 1 0 0 1 1 1v.35l-10 6.1L2 5.35V5a1 1 0 0 1 1-1Zm19 3.7V19a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7.700l9.480 5.790a1 1 0 0 0 1.040 0L22 7.700Z"/></svg><span>Send an email</span></a>
@@ -1170,270 +1223,32 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
   }
 
   /* ---------------------------------------------------------
-     RIBBONS
-     Ticker tape: twelve ribbons, one per stock Gapcast tracks, following a
-     single path down the page. The path is laid out from where the sections
-     sit, so it goes through the name, runs down the margins, and sweeps across
-     wherever one section's color meets the next. Text never has tape behind it.
+     SPINE
+     A glass backbone that runs the length of the page. Scrolling travels
+     down it, dragging twists it, a click sends a jolt along it, and the
+     light in its cord and cores answers to Gapcast's forecasts.
 
-       sky   the section colors and the tape, in a window a little taller than
-             the screen that travels with the scroll
-       fore  the few twists that pass in front of the name
+     Nothing here needs a library. A frame goes: pose the bones, draw the
+     scene from the light for shadows, draw what is solid (the letters, the
+     colored cores, the cord, the dust), keep that picture, then draw the
+     glass, which bends and splits the picture behind it. The page's z = 0
+     lines up with the pixels of the page, so the 3D name sits exactly where
+     the heading is, and the heading is still there for search, copying and
+     screen readers.
 
-     It leans away from the pointer, runs faster while the page scrolls, and
-     jumps when clicked. Once Gapcast answers, each ribbon's width is its
-     stock's forecast. With reduced motion, or when paused, it's a still.
+     With reduced motion, or when paused, it's a still. Without WebGL 2 the
+     sections keep their colors and the name is ordinary text.
      --------------------------------------------------------- */
-  var ribbons = (function () {
-    var N = 12, STEP = 14, OVER = 260, REACH = 170;
-    var stage = $('stage'), sky = $('sky'), fore = $('fore'), main = $('main');
-    var sc = sky.getContext('2d', { alpha: false }), fc = fore.getContext('2d');
-    var h1 = document.querySelector('h1'), bar = $('bar'), plusBox = $('plus'), calm = $('calm');
+  var spine = (function () {
+    var OVER = 120, TAU = Math.PI * 2;
+    var stage = $('stage'), cv = $('sky'), main = $('main'), h1 = document.querySelector('h1'), bar = $('bar'), plusBox = $('plus'), calm = $('calm'), grip = $('grip');
     var zones = Array.prototype.slice.call(document.querySelectorAll('.hero,.sec'));
+    var slots = Array.prototype.slice.call(document.querySelectorAll('.form'));
+    var words = Array.prototype.slice.call(h1.querySelectorAll('.w > span'));
     var tick = Array.prototype.map.call(document.querySelectorAll('#live dd'), function (d) { return d.getAttribute('data-t'); });
+    var fills = [], seams = [], W = 0, docH = 0;
 
-    // Each ribbon has a face and a reverse. On the light grounds the reverse is the face in shade.
-    // Shade turns to mud on black, so in the dark theme the reverse is a second bright color.
-    var DAY = ['#0FA595', '#FF7444', '#3F7FF0', '#F5B21A', '#E6487A', '#7C5CF2', '#19B9D8', '#FF5348', '#2B5FD9', '#86C93B', '#C54AD6', '#0C8A7C'];
-    var NIGHT = ['#1FD6B8', '#FF8A5C', '#5C9DFF', '#FFC93F', '#FF6396', '#9D80FF', '#38D8F6', '#FF6B60', '#5581FF', '#A9E54C', '#E36FF4', '#33DFA2'];
-    var LINING = ['#0C93A6', '#E2447C', '#3D5CEB', '#FF8B3D', '#B83FD6', '#5D4CE4', '#1E8BE6', '#D8336F', '#6A45DC', '#27B184', '#8B48EA', '#1192A0'];
-    var INK = [];
-    function shade(c, m) { return '#' + [1, 3, 5].map(function (i) { return ('0' + Math.round(parseInt(c.slice(i, i + 2), 16) * m).toString(16)).slice(-2); }).join(''); }
-    function dye() {
-      INK = doc.getAttribute('data-theme') === 'dark'
-        ? NIGHT.map(function (c, i) { return { face: c, edge: shade(c, .86), back: LINING[i], fold: shade(LINING[i], .78) }; })
-        : DAY.map(function (c) { return { face: c, edge: shade(c, .88), back: shade(c, .8), fold: shade(c, .66) }; });
-    }
-
-    var W = 0, H = 0, docH = 0, dpr = 1, quality = 1, small = false;
-    var fills = [], seams = [], heroEnd = 0, loopAt = 0, gutter = 0, foreTop = 0, foreH = 0, n = 0;
-    var X, Y, NX, NY, HALF, AMP;
-    var wide = new Float32Array(N), want = [15, 11, 12, 16, 12, 10, 19, 20, 15, 10, 23, 9], show = new Float32Array(N).fill(1), picked = -1;
-    var PX, PY, HX, HY, C, bx = 0, by = 0;
-    var clock = 0, time = 0, last = 0, rush = 0, lastScroll = scrollY, head = scrollY > 300 ? Infinity : 0, raf = 0, slow = 0;
-    var mouse = { cx: 0, cy: 0, x: 0, y: 0, on: 0, to: 0 }, plucks = [];
-    var paused = false;
-    try { paused = localStorage.getItem('ribbons') === 'paused'; } catch (e) {}
-    for (var q = 0; q < N; q++) wide[q] = want[q];
-
-    function running() { return !motionQ.matches && !paused && !document.hidden; }
-    function ease(u) { u = u < 0 ? 0 : u > 1 ? 1 : u; return u * u * (3 - 2 * u); }
-
-    /* ------------------------------------------------ The path */
-    function layout() {
-      var off = scrollY, pad = parseFloat(getComputedStyle(main).paddingLeft);
-      W = doc.clientWidth;
-      docH = stage.clientHeight;
-      small = W < 700;
-      H = Math.min(innerHeight + OVER * 2, docH);
-      seams = zones.slice(1).map(function (z) { return z.getBoundingClientRect().top + off; });
-
-      var L = main.getBoundingClientRect().left + pad;
-      var lane = small ? 24 : 34, cross = small ? 34 : 56, bend = small ? 96 : 140;
-      var xl = Math.min(L * .46, L - 64);
-      // Too narrow for a margin run. In the dark theme nothing else has color there, so let the tape ride the screen edge.
-      if (xl < 10 && doc.getAttribute('data-theme') === 'dark') { xl = L * .3 - 14; lane = L * .5 + 8; }
-      var xr = W - xl;
-      var name = h1.getBoundingClientRect(), line = parseFloat(getComputedStyle(h1).fontSize) * .92;
-      var mid = name.top + off - line * .2;
-      var pts = [];
-      function put(x, y, half, amp) { pts.push([x, y, half, amp]); }
-      function to(x, y, half, amp, sway) {
-        var a = pts[pts.length - 1], dx = x - a[0], dy = y - a[1], k = Math.max(1, Math.round(Math.hypot(dx, dy) / STEP));
-        for (var i = 1; i <= k; i++) put(a[0] + dx * i / k, a[1] + dy * i / k + (sway ? Math.sin(i / k * 6.283) * sway : 0), half, amp);
-      }
-      function arc(cx, cy, rad, a0, a1, half, amp) {
-        var k = Math.max(2, Math.round(Math.abs(a1 - a0) * rad / STEP));
-        for (var i = 1; i <= k; i++) { var a = a0 + (a1 - a0) * i / k; put(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad, half, amp); }
-      }
-      var Q = Math.PI / 2;
-
-      // In from the left, fanned out around the name, gathering towards the right margin.
-      var end = xr - bend, gather = W * .34;
-      for (var x = -90; x < end; x += STEP) {
-        var u = ease((x - (end - gather)) / gather);
-        put(x, mid + Math.sin(x / W * 5) * line * .13 * (1 - u), line * .84 * (1 - u) + lane * u, line * .15 * (1 - u) + 7 * u);
-      }
-      heroEnd = (pts.length - 1) * STEP;
-      arc(end, mid + bend, bend, -Q, 0, lane, 7);
-
-      // Down a margin, across the seam, down the other margin.
-      seams.forEach(function (y, k) {
-        var right = k % 2 === 0, from = right ? xr : xl, dest = right ? xl : xr, sgn = right ? -1 : 1;
-        to(from, y - bend, lane, 7);
-        arc(from + sgn * bend, y - bend, bend, right ? 0 : 2 * Q, Q, lane, 8);
-        to(dest - sgn * bend, y, cross, small ? 9 : 15, small ? 8 : 15);
-        arc(dest - sgn * bend, y + bend, bend, right ? -Q : -Q, right ? -2 * Q : 0, lane, 8);
-      });
-
-      // One loop in the open space beside the contact details, then off the bottom.
-      var rule = document.querySelector('#contact .shead').getBoundingClientRect().bottom + off;
-      var acts = document.querySelector('#contact .actions').getBoundingClientRect().top + off;
-      var cy = (rule + acts) / 2, loop = Math.min(118, (acts - rule) / 2 - lane - 18);
-      loopAt = Infinity;
-      if (W >= 1240 && seams.length % 2 === 0 && loop > 60) {
-        loopAt = pts.length;
-        to(xr, cy, lane, 7);
-        arc(xr - loop, cy, loop, 0, 4 * Q, lane, 7);
-      }
-      to(pts[pts.length - 1][0], docH + 90, lane, 7);
-
-      gutter = L - 8;
-      n = pts.length;
-      X = new Float32Array(n); Y = new Float32Array(n); NX = new Float32Array(n); NY = new Float32Array(n);
-      HALF = new Float32Array(n); AMP = new Float32Array(n);
-      PX = new Float32Array(n); PY = new Float32Array(n); HX = new Float32Array(n); HY = new Float32Array(n); C = new Float32Array(n);
-      for (var i = 0; i < n; i++) {
-        X[i] = pts[i][0]; Y[i] = pts[i][1];
-        for (var j = -13, h = 0, m = 0, c = 0; j <= 13; j++) if (pts[i + j]) { h += pts[i + j][2]; m += pts[i + j][3]; c++; }
-        HALF[i] = h / c; AMP[i] = m / c;
-      }
-      for (i = 0; i < n; i++) {
-        var a = Math.max(0, i - 2), b = Math.min(n - 1, i + 2), tx = X[b] - X[a], ty = Y[b] - Y[a], d = Math.hypot(tx, ty) || 1;
-        NX[i] = -ty / d; NY[i] = tx / d;
-      }
-
-      dpr = Math.min(devicePixelRatio || 1, small ? 2 : 1.5) * quality;
-      size(sky, W, H);
-      foreTop = Math.max(0, name.top + off - line * 1.7);
-      foreH = name.bottom + off + line * .3 - foreTop;
-      size(fore, W, foreH);
-      fore.style.top = foreTop + 'px';
-    }
-    function size(c, w, h) {
-      var pw = Math.round(w * dpr), ph = Math.round(h * dpr);
-      if (c.width !== pw || c.height !== ph) { c.width = pw; c.height = ph; }
-      c.style.width = w + 'px'; c.style.height = h + 'px';
-    }
-
-    /* ------------------------------------------------ Drawing */
-    function between(i, j) {                       // the pinch, where a ribbon shows neither side
-      var k = Math.abs(C[i]) / (Math.abs(C[i]) + Math.abs(C[j]) || 1);
-      bx = PX[i] + (PX[j] - PX[i]) * k; by = PY[i] + (PY[j] - PY[i]) * k;
-    }
-    function piece(ctx, a, b, lo, hi, mid, rim) {
-      var ax, ay, j;
-      if (a > lo) between(a - 1, a); else { bx = PX[a]; by = PY[a]; }
-      ax = bx; ay = by;
-      ctx.beginPath();
-      ctx.moveTo(ax, ay);
-      for (j = a; j <= b; j++) ctx.lineTo(PX[j] + HX[j], PY[j] + HY[j]);
-      if (b < hi) between(b, b + 1); else { bx = PX[b]; by = PY[b]; }
-      ctx.lineTo(bx, by);
-      for (j = b; j >= a; j--) ctx.lineTo(PX[j] - HX[j], PY[j] - HY[j]);
-      ctx.closePath();
-      if (Math.hypot(bx - ax, by - ay) > 4) {
-        var g = ctx.createLinearGradient(ax, ay, bx, by);
-        g.addColorStop(0, rim); g.addColorStop(.42, mid); g.addColorStop(.6, mid); g.addColorStop(1, rim);
-        ctx.fillStyle = g;
-      } else ctx.fillStyle = mid;
-      ctx.fill();
-    }
-
-    function ribbon(i, lo, hi) {
-      var lane = (i - (N - 1) / 2) / ((N - 1) / 2), w = wide[i] * (small ? .72 : 1), swell = 1 + Math.min(rush * .09, .7);
-      var mx = mouse.x, my = mouse.y;
-      for (var j = lo; j <= hi; j++) {
-        var s = j * STEP, ph = s * .0105 + i * 2.1 + .9 * Math.sin(s * .0023 + i) - clock * .95, c = Math.cos(ph), k = 1;
-        var o = lane * HALF[j] + Math.sin(ph) * w * .24 +
-          AMP[j] * swell * (Math.sin(s * .0052 + i * .9 - clock * .6) + .6 * Math.sin(s * .0113 - i * 1.7 - clock * .85));
-        for (var p = 0; p < plucks.length; p++) {
-          var age = time - plucks[p].t, d = Math.abs(s - plucks[p].s), e = (d - age * 820) / 150;
-          if (e > -3 && e < 3) o += Math.exp(-e * e - age * 1.7) * 40 * Math.sin(d * .028 + i * .45);
-        }
-        var x = X[j] + NX[j] * o, y = Y[j] + NY[j] * o;
-        if (mouse.on > .01) {
-          var dx = x - mx, dy = y - my, far = dx * dx + dy * dy;
-          if (far < REACH * REACH) {
-            var f = ease(1 - Math.sqrt(far) / REACH) * mouse.on, side = Math.tanh((dx * NX[j] + dy * NY[j]) / 9 + lane * .4);
-            x += NX[j] * side * f * 52; y += NY[j] * side * f * 52; k = 1 + f * .5;
-          }
-        }
-        if (s < heroEnd && i > 6) k *= .68;                                       // slimmer across the name
-        var hw = Math.max(.45, Math.abs(c) * w * .5 * k);
-        if (s > heroEnd && j < loopAt && NX[j] * NX[j] > .5) {                    // in a margin, never lean into the text
-          var keep = X[j] < W / 2 ? Math.min(x, Math.max(gutter - hw, X[j])) : Math.max(x, Math.min(W - gutter + hw, X[j]));
-          x += (keep - x) * ease((NX[j] * NX[j] - .5) / .45);                     // eased in, so the bends stay round
-        }
-        PX[j] = x; PY[j] = y; HX[j] = NX[j] * hw; HY[j] = NY[j] * hw; C[j] = c;
-      }
-    }
-
-    function paint() {
-      if (!n) return;
-      var top = Math.max(0, Math.min(scrollY - OVER, docH - H)), bottom = top + H, i, j, k;
-      sky.style.transform = 'translateY(' + top + 'px)';
-      sc.setTransform(dpr, 0, 0, dpr, 0, -top * dpr);
-      sc.globalAlpha = 1;
-      sc.fillStyle = fills[0];
-      sc.fillRect(0, top, W, H);
-      seams.forEach(function (y, z) {
-        if (y - 60 > bottom) return;
-        sc.fillStyle = fills[z + 1];
-        if (y + 60 < top) { sc.fillRect(0, top, W, H); return; }
-        sc.beginPath();
-        sc.moveTo(0, bottom);
-        for (var x = 0; x <= W + 20; x += 20) sc.lineTo(x, y + Math.sin(x * .0052 + z * 2 - clock * .5) * (small ? 8 : 16) + Math.sin(x * .013 + clock * .7) * 5);
-        sc.lineTo(W + 20, bottom);
-        sc.closePath();
-        sc.fill();
-      });
-
-      var lo = 0, hi = n - 1;
-      while (lo < hi && Y[lo] < top - 130) lo++;
-      while (hi > lo && Y[hi] > bottom + 130) hi--;
-      var near = scrollY < foreTop + foreH;
-      if (near) { fc.setTransform(1, 0, 0, 1, 0, 0); fc.clearRect(0, 0, fore.width, fore.height); fc.setTransform(dpr, 0, 0, dpr, 0, -foreTop * dpr); }
-
-      for (var m = 0; m < N; m++) {
-        i = picked < 0 ? m : (m === N - 1 ? picked : m < picked ? m : m + 1);     // a picked ribbon goes on top
-        var stop = head === Infinity ? hi : Math.min(hi, Math.floor((head - ((i * 5) % N) * 46) / STEP));
-        if (stop - lo < 2) continue;
-        ribbon(i, lo, stop);
-        sc.globalAlpha = fc.globalAlpha = show[i];
-        for (var turn = 0; turn < 2; turn++) {                                    // reverse sides first, faces over them
-          for (j = lo; j <= stop; j = k) {
-            var face = C[j] > 0;
-            for (k = j + 1; k <= stop && (C[k] > 0) === face; k++);
-            if (face !== (turn === 1)) continue;
-            var over = face && (i === 7 || i === 10) && near && k * STEP < heroEnd;
-            piece(over ? fc : sc, j, k - 1, lo, stop, face ? INK[i].face : INK[i].back, face ? INK[i].edge : INK[i].fold);
-          }
-        }
-      }
-    }
-
-    /* ------------------------------------------------ Time */
-    function frame(now) {
-      raf = 0;
-      var gap = last ? now - last : 16, dt = Math.min(gap, 50) / 1000;
-      last = now;
-      if (running()) {
-        var moved = Math.abs(scrollY - lastScroll);
-        rush += (Math.min(moved, 60) * .2 - rush) * .12;
-        time += dt;
-        clock += dt * (1 + rush * .75);
-        if (head !== Infinity) { head += dt * (1500 + head * 1.2); if (head > n * STEP + 600) head = Infinity; }
-        mouse.x += (mouse.cx - mouse.x) * .2;
-        mouse.y += (mouse.cy + scrollY - mouse.y) * .2;
-        mouse.on += (mouse.to - mouse.on) * .1;
-        plucks = plucks.filter(function (p) { return time - p.t < 3; });
-        // A machine that can't keep up gets a softer picture instead of a stutter.
-        if (gap > 26 && gap < 120) { if (++slow > 50 && quality === 1) { quality = .66; layout(); } } else if (slow) slow--;
-      } else head = Infinity;
-      if (scrollY > 200) head = Infinity;                // already unrolled for anyone who jumps ahead
-      lastScroll = scrollY;
-      for (var i = 0; i < N; i++) {
-        var big = want[i] * (i === picked ? 1.7 : 1), seen = picked < 0 || i === picked ? 1 : .22, go = running() ? .1 : 1;
-        wide[i] += (big - wide[i]) * go;
-        show[i] += (seen - show[i]) * go;
-      }
-      paint();
-      if (running()) raf = requestAnimationFrame(frame);
-    }
-    function wake() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
-
-    /* ------------------------------------------------ The bar and the plus button take the color they sit on */
+    /* ------------------------------------------------ Every zone has a color; the bar and the plus button take the one they sit on */
     function match() {
       [[bar, scrollY + 34], [plusBox, scrollY + innerHeight - 50]].forEach(function (pair) {
         var k = 0;
@@ -1444,64 +1259,842 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
         if (pair[0] === bar) tint(k);
       });
     }
-    function tint(k) {               // browser chrome and overscroll match too
-      document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = fills[k]; }); doc.style.backgroundColor = fills[k]; }
-
-    function ink() {
-      dye();
-      layout();
+    function tint(k) {                                // browser chrome and overscroll match too
+      document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = fills[k]; });
+      doc.style.backgroundColor = fills[k];
+    }
+    function survey() {
+      W = doc.clientWidth;
+      docH = stage.clientHeight;
+      seams = zones.slice(1).map(function (z) { return z.getBoundingClientRect().top + scrollY; });
+    }
+    function colors() {
       fills = zones.map(function (z) { return getComputedStyle(z).getPropertyValue('--bg').trim(); });
       tint(zones.findIndex(function (z) { return z.getAttribute('data-zone') === bar.getAttribute('data-zone'); }));
-      paint();
-    }
-    function relay() { layout(); match(); if (fills.length) paint(); wake(); }
-    function label() { swapText(calm, paused ? 'Play the ribbons' : 'Pause the ribbons'); }
-    function toggle() {
-      paused = !paused;
-      try { localStorage.setItem('ribbons', paused ? 'paused' : 'playing'); } catch (e) {}
-      label();
-      wake();
     }
 
-    addEventListener('scroll', function () { match(); wake(); }, { passive: true });
+    var gl = null;
+    try { gl = cv.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true }); } catch (e) {}
+    if (!gl) return plain();
+    function plain() {
+      doc.classList.remove('gl');
+      function relay() { survey(); match(); }
+      survey(); match(); colors();
+      addEventListener('scroll', match, { passive: true });
+      addEventListener('resize', relay);
+      if ('ResizeObserver' in window) new ResizeObserver(relay).observe(main);
+      return { ink: colors, toggle: function () {}, cheer: function () {}, measure: function () {}};
+    }
+
+    /* ------------------------------------------------ Shaders */
+    var VIEW = [                                  // page pixels in, with z = 0 landing exactly on the page
+      'uniform vec3 uEye;uniform vec4 uWin;',
+      'vec4 proj(vec3 p){float w=(uEye.z-p.z)/uEye.z;vec2 s=uEye.xy*w+p.xy-uEye.xy;',
+      'float n=200.,f=uEye.z+1600.;',
+      'return vec4(2.*(s.x-uWin.x*w)/uWin.z-w,w-2.*(s.y-uWin.y*w)/uWin.w,((f+n)*w*uEye.z-2.*f*n)/(f-n)/uEye.z,w);}'].join('\n');
+    var PLACE = [
+      'uniform int uPass;uniform vec3 uL;uniform mat4 uSun;uniform float uWall,uFade;out float vFade;',
+      // 0 the picture, 1 depth from the light, 2 cast onto the wall
+      'vec4 place(vec3 p){vFade=1.;if(uPass==1)return uSun*vec4(p,1.);',
+      'if(uPass==2){p-=vec3(uL.xy*.55,uL.z)*(p.z-uWall)/uL.z;vFade=(uFade-p.y)/130.;return proj(p);}return proj(p);}'].join('\n');
+    var FINISH = [
+      'vec3 finish(vec3 c){vec3 h=max(c-.78,0.);c=min(c,vec3(.78))+.22*(1.-exp(-h/.22));',
+      'return mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));}'].join('\n');
+    var LIGHT = [
+      'uniform vec3 uEye;uniform vec3 uL;uniform mat4 uSun;uniform highp sampler2DShadow uDepth;uniform float uNight;',
+      'float shade(vec3 p,vec3 n){vec3 q=(uSun*vec4(p+n*2.5,1.)).xyz*.5+.5;q.z-=.0016;float t=1.7/2048.,s=0.;',
+      'for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++)s+=texture(uDepth,q+vec3(vec2(x,y)*t,0.));return s/9.;}',
+      // A photo studio: one big softbox above, a tall strip either side, a dim floor. y points down.
+      'float studio(vec3 r,float g){float u=-r.y;',
+      'float top=smoothstep(.30-g,.62+g,u)*smoothstep(1.02+g,.80-g,u)*smoothstep(.95,.35-g,abs(r.x));',
+      'float a=smoothstep(.16+g,.0,abs(r.x+.66-.1*r.y))*smoothstep(-.3,.2,r.z);',
+      'float b=smoothstep(.10+g,.0,abs(r.x-.78))*smoothstep(-.3,.2,r.z);',
+      'return top*1.1+a*.9+b*.6+.16*smoothstep(-1.,1.,u);}', FINISH].join('\n');
+    var TOP = '#version 300 es\nprecision highp float;precision highp int;\n';
+
+    var LETTER_V = TOP + VIEW + PLACE + [
+      'layout(location=0) in vec3 a;layout(location=1) in vec3 n;uniform vec4 uAt;uniform mat3 uTurn;uniform vec3 uPivot;',
+      'out vec3 vP,vN;out float vZ;',
+      'void main(){vec3 p=uTurn*(a-uPivot)+uPivot;p=p*uAt.w+uAt.xyz;vP=p;vN=uTurn*n;vZ=a.z;gl_Position=place(p);}'].join('\n');
+    var LETTER_F = TOP + LIGHT + [
+      'in float vFade;in vec3 vP,vN;in float vZ;uniform int uPass;uniform vec3 uBody,uSide;uniform float uGloss,uSheen;out vec4 o;',
+      'void main(){if(uPass==1)return;if(uPass==2){o=vec4(clamp(vFade,0.,1.));return;}',
+      'vec3 V=normalize(uEye-vP),N=normalize(vN);if(dot(N,V)<0.)N=-N;float nv=clamp(dot(N,V),0.,1.);',
+      'float nl=dot(N,uL),s=mix(1.,shade(vP,N),.62),face=smoothstep(.80,.98,N.z);',         // glass lets most of the light by
+      'vec3 base=mix(uSide,uBody,face);',
+      'float deep=mix(.45,1.,smoothstep(-.22,-.01,vZ));',
+      'vec3 amb=mix(mix(vec3(.34,.36,.42),vec3(.72,.73,.75),.5-.5*N.y),mix(vec3(.28,.31,.46),vec3(.66,.69,.84),.5-.5*N.y),uNight)*deep;',
+      'vec3 c=base*(amb*(.55+.45*s)+max(nl,0.)*s*vec3(.98,.95,.90));',
+      'vec3 R=reflect(-V,N);float fr=uGloss+(1.-uGloss)*pow(1.-nv,5.);',
+      'c+=studio(R,.05)*fr*(1.-face*.35)*deep*1.5;',
+      'float w=(vP.x-uEye.x*1.9+vP.y*.55+uSheen)/uEye.z;float band=smoothstep(-.34,-.08,w)*smoothstep(.30,.02,w)+.45*smoothstep(.40,.46,w)*smoothstep(.62,.54,w);',
+      'c+=band*face*uGloss*(.55+.45*s)*vec3(.45,1.,.9)*.36;',
+      'o=vec4(finish(c),1.);}'].join('\n');
+
+    var BONE_V = TOP + VIEW + PLACE + [
+      'layout(location=0) in vec3 a;layout(location=1) in vec3 n;uniform mat3 uM;uniform vec3 uC;centroid out vec3 vP,vN,vL;',
+      'void main(){vec3 p=uM*a+uC;vP=p;vN=uM*n;vL=a;gl_Position=place(p);}'].join('\n');
+
+    // The room the glass stands in. Hard-edged lights give glass its bright streaks, black flags its dark ones.
+    var ROOM = [
+      'uniform vec3 uZone;uniform vec4 uSpin;',                                              // uSpin: the lights swing round with the pointer
+      'float gG=0.;',                                                                         // how fast the reflection is changing across this pixel: softens lights that would otherwise sparkle
+      'float strip(float x,float a,float b,float s){s+=gG;return smoothstep(a-s,a+s,x)*smoothstep(b+s,b-s,x)*min(1.,(b-a)/(2.*s)+.35);}',
+      'float rate(vec3 d){return clamp(length(fwidth(d))*.75,0.,.6);}',
+      'vec3 room(vec3 d){d.xz=vec2(d.x*uSpin.x-d.z*uSpin.y,d.x*uSpin.y+d.z*uSpin.x);d.yz=vec2(d.y*uSpin.z-d.z*uSpin.w,d.y*uSpin.w+d.z*uSpin.z);float u=-d.y;',
+      'vec3 c=mix(vec3(.012,.010,.030),vec3(.060,.045,.150),.5+.5*u);',
+      'c+=vec3(1.5,1.45,1.6)*strip(u,.58,.90,.03)*strip(d.x,-.62,.50,.05);',                 // softbox overhead
+      'c+=vec3(.55,1.05,1.5)*strip(d.x,-.93,-.70,.025)*strip(u,-.62,.66,.08);',             // a cool strip to the left
+      'c+=vec3(1.6,.50,.95)*strip(d.x,.64,.80,.02)*strip(u,-.70,.50,.06);',                 // a pink one to the right
+      'c+=vec3(1.5,1.4,1.5)*strip(d.x,.86,.90,.008)*strip(u,-.5,.8,.06);',                  // and a hard white line
+      'c+=vec3(1.5,.62,.24)*strip(u,-.95,-.66,.05)*strip(d.x,-.45,.70,.10);',               // warm light off the floor
+      'c+=vec3(.42,.20,1.1)*strip(d.x,-.40,-.22,.03)*strip(u,-.50,.42,.10)*.8;',
+      'vec3 day=mix(uZone*.80,vec3(1.04),.35+.5*u);',                                        // by day the room is bright, and the flags do the drawing
+      'day*=1.-.80*strip(d.x,-.96,-.74,.03)*strip(u,-.8,.7,.1);day*=1.-.70*strip(d.x,.70,.86,.03)*strip(u,-.8,.6,.1);',
+      'day=mix(day,vec3(1.,.36,.62),.75*strip(u,-.96,-.60,.08));day=mix(day,vec3(.28,.52,1.),.6*strip(d.x,-.46,-.28,.04));day+=.9*strip(u,.60,.90,.03)*strip(d.x,-.6,.5,.05);',
+      'return mix(day,c,uNight);}',
+      'vec3 film(float nv,float k){return .5+.5*cos(6.2832*(vec3(0.,.36,.68)+k+1.55*(1.-nv)*vec3(1.,1.12,1.28)));}',   // oil on water
+      'vec3 molten(vec3 l,float s){l=l*s;return vec3(sin(l.y*1.7+l.z*2.3+sin(l.x*1.9)),sin(l.z*1.9+l.x*1.4+sin(l.y*2.1)),sin(l.x*2.2+l.y*1.2+sin(l.z*1.6)));}'].join('\n');
+
+    var BONE_F = TOP + FINISH + [
+      'uniform vec3 uEye;uniform vec4 uWin;uniform float uNight;', ROOM,
+      'in float vFade;centroid in vec3 vP,vN,vL;uniform int uPass;uniform int uKind;uniform float uUnit,uGlow,uTime,uDim,uFine,uLone;uniform vec2 uRes;uniform sampler2D uScene,uBack;uniform vec3 uCoreA,uCoreB;out vec4 o;',
+      'vec2 spot(vec3 p){float w=(uEye.z-p.z)/uEye.z;vec2 s=(uEye.xy*w+p.xy-uEye.xy)/w;return vec2((s.x-uWin.x)/uWin.z,1.-(s.y-uWin.y)/uWin.w);}',
+      'vec3 seen(vec3 p){vec2 q=spot(p);float l=log2(max(1.,length(fwidth(q)*uRes)*.8));return pow(textureLod(uScene,clamp(q,vec2(.002),vec2(.998)),clamp(l,.4,5.)).rgb,vec3(2.2));}',
+      'void main(){if(uPass==1)return;if(uPass==2){o=vec4(clamp(vFade,0.,1.)*.66*(1.-.85*mix(uCoreA,uCoreB,.5+vL.y)),1.);return;}',              // glass throws a colored shadow
+      'vec3 V=normalize(uEye-vP),N=normalize(vN);',
+      'if(uKind==1){o=vec4(N,vP.z);return;}',                                                // what the far side looks like, for the way out
+      // the colored heart inside each block
+      'if(uKind==2){float nv=clamp(dot(N,V),0.,1.);vec3 m=molten(vL,4.2);float k=clamp(.5+vL.y*.9+m.x*.16+m.y*.12,0.,1.);vec3 b=mix(uCoreA,uCoreB,k);',
+      'float f=sin(vL.x*61.+m.y*3.)*sin(vL.y*57.+m.z*3.)*sin(vL.z*59.+m.x*3.);',
+      'float lit=.34+.5*clamp(dot(N,normalize(vec3(-.42,-.62,.8))),0.,1.)+.22*pow(1.-nv,2.);',
+      'vec3 c=b*lit*(1.+.18*smoothstep(.35,.75,f));c+=b*(.20+uGlow*1.1)+vec3(1.,.92,.95)*uGlow*.30;c+=room(reflect(-V,N))*(.05+.35*pow(1.-nv,4.));',
+      'o=vec4(finish(c*uDim),1.);return;}',
+      'N=normalize(N+molten(vL+vec3(0.,uTime*.02,0.),4.6)*.055);',                           // poured, not machined
+      // the inside of the back wall
+      'if(uKind==3){vec3 M=-N;float nv=clamp(dot(M,V),0.,1.);float fr=.06+.94*pow(1.-nv,4.);vec3 Rb=reflect(-V,M);gG=rate(Rb);vec3 c=room(Rb)*film(nv,.1+vL.y*.2)*1.15+film(nv,.45)*pow(1.-nv,3.)*.25;float a=fr*mix(.42,.9,uNight);',
+      'o=vec4(pow(finish(c),vec3(1.))*a*uDim,a*mix(.8,.55,uNight));return;}',
+      // the front: bend what is behind, split its colors, then lay the reflections on top
+      // along the outline the front meets the back, so the glass thins to nothing there
+      'float nv=dot(N,V);if(nv<.05)N=normalize(N+V*(.05-nv));nv=clamp(dot(N,V),0.,1.);vec4 b=texture(uBack,gl_FragCoord.xy/uRes);float bl=length(b.xyz),have=smoothstep(.15,.75,bl)*smoothstep(.04,.26,nv),th=min(clamp(vP.z-b.w/max(bl,.15),0.,uUnit*1.5),uUnit*nv*2.4)*have;',
+      'vec3 r1=refract(-V,N,.685),X=vP+r1*th*.9,N2=-N;vec4 e=texture(uBack,clamp(spot(X),0.,1.));N2=-normalize(mix(N,mix(b.xyz,e.xyz,smoothstep(.15,.75,length(e.xyz))),have)+1e-4);',
+      'vec3 t=vec3(0.);for(int i=0;i<3;i++){float ior=1.40+float(i)*.055;vec3 r2=refract(r1,N2,ior);if(dot(r2,r2)<.01)r2=reflect(r1,N2);',
+      'float bent=1.-dot(r2,-V);float m=smoothstep(.05,.42,bent);vec3 far=X+r2*uUnit*1.15;',
+      'gG=rate(r2);t[i]=mix(seen(far)[i],room(r2)[i],r2.z>-.05?1.:m);}',
+      'vec3 tint=mix(vec3(.93,.88,.97),mix(vec3(1.),uCoreA,.30),.5);t*=pow(tint,vec3(th/uUnit*mix(1.5,.9,uNight)));',
+      't+=uCoreA*uGlow*(.16+uLone*(.08+.50*clamp(th/uUnit,0.,1.)));',                         // the tail has no colored heart, so the light fills the glass itself
+      'vec3 R=reflect(-V,N);gG=rate(R);float fr=.05+.95*pow(1.-nv,4.2);vec3 hue=film(nv,vL.y*.16+vL.x*.10+uTime*.012);',
+      'vec3 c=t*(1.-fr*.85)+room(R)*mix(vec3(1.),hue*1.7,.42)*(fr+.05);',
+      'c+=hue*pow(1.-nv,2.4)*mix(.08,.20,uNight);',
+      'vec3 H=normalize(normalize(vec3(-.42,-.62,1.))+V);c+=vec3(1.)*pow(max(dot(N,H),0.),420./(1.+gG*30.))*2.2/(1.+gG*12.);',
+      'c=mix(c,c*vec3(.80,.78,.90),(1.-uNight)*pow(1.-nv,1.6));',                            // by day the edges hold the drawing
+      'o=vec4(finish(c*mix(1.,uDim,.5)),1.);}'].join('\n');
+
+    // The cord: a lit fiber through the middle, with impulses running along it.
+    var CORD_V = TOP + VIEW + PLACE + [
+      'layout(location=0) in vec2 a;uniform highp sampler2D uPath;uniform float uThick;out vec3 vP,vN;out float vS;',
+      'void main(){int j=int(a.x),last=textureSize(uPath,0).x-1;vec4 P=texelFetch(uPath,ivec2(j,0),0),A=texelFetch(uPath,ivec2(max(j-1,0),0),0),Z=texelFetch(uPath,ivec2(min(j+1,last),0),0);',
+      'vec3 T=normalize(Z.xyz-A.xyz+vec3(1e-4)),X=normalize(cross(T,vec3(.1,.2,1.))),Y=cross(T,X);float g=a.y*6.28318;vN=X*cos(g)+Y*sin(g);vP=P.xyz+vN*uThick;vS=P.w;gl_Position=place(vP);}'].join('\n');
+    var CORD_F = TOP + FINISH + [
+      'in float vFade;in vec3 vP,vN;in float vS;uniform vec3 uEye;uniform int uPass;uniform vec3 uCoreA,uCoreB;uniform vec4 uBeat[6];uniform float uNight,uDim;out vec4 o;',
+      'void main(){if(uPass>0){discard;}vec3 V=normalize(uEye-vP);float nv=clamp(dot(normalize(vN),V),0.,1.);float g=0.;for(int i=0;i<6;i++){float d=(vS-uBeat[i].x)/uBeat[i].y;g+=uBeat[i].z*exp(-d*d);}',
+      'vec3 c=mix(uCoreA,uCoreB,.5+.5*sin(vS*1.3))*(.55+.5*nv)+vec3(1.,.95,1.)*(.12+g*1.7)*nv;o=vec4(finish(c),1.);}'].join('\n');
+
+    // Dust in the light. Clouds of it hang around the spine, drift with the scroll and part for the pointer.
+    var DUST_V = TOP + VIEW + [
+      'uniform float uTime,uUnit,uPx,uNight,uEdge,uTravel,uFront,uBurst;uniform vec3 uBox;uniform vec4 uSlots[7];uniform int uMode;uniform vec3 uMouse;uniform vec3 uCoreA,uCoreB;out vec4 vC;',
+      'float h(float n){return fract(sin(n*12.9898+4.1414)*43758.5453);}',
+      'void main(){float i=float(gl_VertexID),a=h(i+.13),b=h(i+7.31),c=h(i+3.77),e=h(i+9.19),g=h(i+5.53);vec3 p;float span=uBox.z+260.,t=uTime*(.05+.10*c),ang=a*6.28318+t*(g>.5?1.:-1.);',
+      'float keep=1.;',
+      'if(uMode==0){float y=mod(b*span-uTravel*(.75+.5*e)-uTime*(4.+9.*c),span)-130.;',
+      'float r=uUnit*(.75+pow(e,1.9)*2.3);p=vec3(uBox.x+cos(ang)*r,uBox.y+y,sin(ang)*r*.8);',
+      'if(h(i+1.91)<.7){float cl=floor(h(i+2.2)*11.),r0=sqrt(-2.*log(a+1e-4)),a2=h(i+4.6)*6.28318,ca=h(cl+.7)*6.28318+uTime*.02*(h(cl+5.)>.5?1.:-1.),s=uUnit*(.16+.30*h(cl+8.3));',   // most of it gathers into drifting clouds
+      'vec3 n=vec3(r0*cos(a2),r0*sin(a2)*1.5,(c-.5)*2.6)*s;y=mod(h(cl+.31)*span+n.y-uTravel*(.8+.35*h(cl+6.1))-uTime*5.,span)-130.;float R0=uUnit*(1.05+.75*h(cl+2.9));',
+      'p=vec3(uBox.x+cos(ca)*R0+n.x,uBox.y+y,sin(ca)*R0*.8+n.z);p+=sin(p.yzx*(5.5/uUnit)+vec3(0.,2.,4.)+uTime*.25)*uUnit*.11;p+=sin(p.zxy*(13./uUnit)+cl)*uUnit*.045;a=fract(h(cl+3.3)+.2*a);keep=.35+.65*e;}else{',
+      'float w=sin(p.y*.0071+ang+uTravel*.004)+sin(p.y*.0133-ang*2.-uTravel*.0021)+.6*sin(p.x*.011+uTime*.2)+.5*sin(p.y*.031+p.x*.027);keep=smoothstep(.35,1.5,w);}}',
+      'else{vec4 s=uSlots[int(b*6.999)];float y=(e+g-1.);p=vec3(a*uWin.z,s.x+y*s.y*.47,(c-.5)*uUnit*2.);p.x=mod(p.x-uTravel*(.2+.3*c),uWin.z);p.y+=sin(uTime*.4+a*20.)*6.;',
+      'float w=sin(p.x*.017+s.x)+sin(p.x*.031-y*3.);keep=smoothstep(0.,1.1,w)*step(1.,s.y);}',
+      'p+=vec3(sin(uTime*.31+i),cos(uTime*.27+i*1.7),sin(uTime*.23+i*.6))*7.;',
+      'vec2 m=p.xy-uMouse.xy;float d=length(m)+.01,f=uMouse.z*exp(-d*d/(uUnit*uUnit*.55));p.xy+=m/d*f*uUnit*.45;p.z+=f*uUnit*.4;',
+      'vec2 q=p.xy-uBox.xy;p.xy+=normalize(q+.01)*uBurst*uUnit*(.2+g);',
+      'float side=uFront>.5?step(0.,p.z):step(p.z,0.);keep*=side*smoothstep(uEdge+16.,uEdge+30.+uUnit*(.2+.7*h(i+6.6)),uEye.x+(p.x-uEye.x)*uEye.z/(uEye.z-p.z));',
+      'gl_Position=proj(p);float big=pow(c,9.);gl_PointSize=uPx*(1.+1.3*g+3.6*big)*(1.+p.z/1600.)*step(.02,keep);if(keep<.02)gl_Position=vec4(2.,2.,2.,1.);',
+      'vec3 k=mix(uCoreA,uCoreB,smoothstep(.25,.75,a+.25*sin(p.y*.006)));k=mix(k,vec3(.42,.20,1.),.6*step(.40,e));k=mix(k,vec3(1.),.45*step(.86,g));',
+      'vC=vec4(mix(k*.55,k,uNight),keep*(.45+.55*sin(uTime*(.6+c*1.4)+i)*.5+.27));}'].join('\n');
+    var DUST_F = TOP + FINISH + 'in vec4 vC;out vec4 o;void main(){vec2 p=gl_PointCoord*2.-1.;float d=length(p),a=vC.a*smoothstep(1.,.62,d);o=vec4(finish(vC.rgb)*a,a);}';
+
+    var FULL_V = '#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,.99999,1.);}';
+    var SKY_F = TOP + [
+      'uniform vec4 uWin;uniform vec2 uRes;uniform vec3 uFill[7];uniform float uSeam[6];uniform float uTime,uNight,uAmp;uniform sampler2D uCast;out vec4 o;',
+      'void main(){vec2 q=gl_FragCoord.xy/uRes;vec2 p=vec2(q.x*uWin.z,uWin.y+(1.-q.y)*uWin.w);vec3 c=uFill[0];',
+      'for(int k=0;k<6;k++){float y=uSeam[k]+sin(p.x*.0052+float(k)*2.-uTime*.5)*uAmp+sin(p.x*.013+uTime*.7)*uAmp*.3;c=mix(c,uFill[k+1],smoothstep(-.6,.6,p.y-y));}',
+      'vec3 s=texture(uCast,q).rgb;c=mix(c,c*c*mix(.62,.2,uNight),s*mix(.62,.8,uNight));o=vec4(c,1.);}'].join('\n');
+    var BLUR_F = TOP + 'uniform sampler2D uCast;uniform vec2 uStep;uniform vec2 uRes;out vec4 o;' + [
+      'void main(){vec2 q=gl_FragCoord.xy/uRes;vec3 s=vec3(0.);float t=0.;for(int i=-8;i<=8;i++){float w=exp(-float(i*i)/26.);s+=w*texture(uCast,q+uStep*float(i)).rgb;t+=w;}o=vec4(s/t,1.);}'].join('\n');
+    var COPY_F = TOP + 'uniform sampler2D uCast;uniform vec2 uRes;out vec4 o;void main(){o=vec4(texture(uCast,gl_FragCoord.xy/uRes).rgb,1.);}';
+
+    /* ------------------------------------------------ Bones
+       Vertebrae modeled as math: every part is a distance to a rounded shape, melted into its
+       neighbors. The surface is then found on a grid and pulled onto the exact shape, so the
+       glass gets perfectly smooth normals and nothing has to be downloaded. One unit is the
+       distance between two vertebrae; x goes across, y down the spine, z out of the back, and
+       the cord runs through 0,0. This runs in a worker, so it must stand alone. */
+    function sculpt(kind, step) {
+      function melt(a, b, k) { var h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * .25; }
+      function limb(x, y, z, a) {
+        var dx = a[3] - a[0], dy = a[4] - a[1], dz = a[5] - a[2], t = ((x - a[0]) * dx + (y - a[1]) * dy + (z - a[2]) * dz) / (dx * dx + dy * dy + dz * dz);
+        t = t < 0 ? 0 : t > 1 ? 1 : t;
+        var ex = (x - a[0] - dx * t) * (a[8] || 1), ey = y - a[1] - dy * t, ez = (z - a[2] - dz * t) * (a[9] || 1);
+        return Math.sqrt(ex * ex + ey * ey + ez * ez) - (a[7] + (a[6] - a[7]) * (1 - t) * (1 - .55 * t));   // flares at the root and sharpens to a tip
+      }
+      function block(x, y, z, a, b, h, cz, inset) {                                // the weight-bearing drum: waisted, rimmed, slightly dished
+        var yy = Math.min(1, y * y / (h * h)), w = 1 - .15 * (1 - yy), X = x / (a * w), Z = (z - cz) / (b * w), k = Math.sqrt(X * X + Z * Z);
+        var side = (k - 1) * Math.min(a, b) * w, back = z - cz - b * .74, r = .075;
+        var m = Math.max(.12 - Math.abs(side - back), 0) / .12; side = Math.max(side, back) + m * m * .03;
+        var end = Math.abs(y) - (h - .045 * Math.max(0, 1 - k * k));
+        side += r + inset; end += r + inset;
+        return Math.min(Math.max(side, end), 0) + Math.hypot(Math.max(side, 0), Math.max(end, 0)) - r;
+      }
+      // Each limb: from x y z, to x y z, its radius at either end, then how much it's flattened across and front to back.
+      var S = {
+        neck:  { a: .47, b: .35, h: .375, cz: -.42, box: [1.05, .85], limbs: [
+          [.30, -.04, -.22, .38, -.03, .06, .10, .10], [.38, -.03, .06, 0, .07, .40, .11, .09, 1], [0, .07, .40, .03, .20, .70, .13, .085, 1.2], [0, .16, .62, .20, .34, .92, .10, .055],
+          [.34, -.02, -.14, .60, -.03, -.16, .13, .075], [.36, .02, .06, .64, .02, .00, .14, .07], [.58, -.02, -.14, .86, -.13, -.06, .09, .045], [.36, -.06, .08, .47, -.38, .07, .16, .062, 1, 1.3], [.35, .02, .14, .40, .40, .24, .16, .062, 1, 1.3]] },
+        chest: { a: .57, b: .45, h: .425, cz: -.53, box: [1.25, 1.05], limbs: [
+          [.34, -.14, -.22, .35, -.13, .1, .115, .11], [.35, -.1, .1, 0, .06, .42, .12, .12, 1], [0, .06, .42, 0, .36, .82, .17, .088, 1.4], [0, .36, .82, 0, .82, 1.12, .088, .055, 1],
+          [.36, -.1, .12, .74, -.17, .28, .22, .10, 1, 1.3], [.74, -.17, .28, 1.13, -.42, .44, .10, .042, 1, 1], [.33, -.14, .12, .47, -.50, .16, .17, .06, 1, 1.3], [.28, .04, .24, .37, .48, .32, .17, .06, 1, 1.3]] },
+        waist: { a: .69, b: .51, h: .435, cz: -.59, box: [1.32, .95], limbs: [
+          [.38, -.13, -.2, .40, -.1, .1, .14, .13], [.40, -.06, .1, 0, .08, .44, .13, .13, 1], [0, .02, .46, 0, .06, .90, .17, .10, 1.5], [0, .20, .46, 0, .34, 1.06, .17, .075, 1.3],
+          [.40, -.1, .08, .78, -.16, .12, .23, .11, 1, 1.3], [.78, -.16, .12, 1.20, -.38, .26, .11, .046, 1, 1], [.38, -.12, .16, .55, -.50, .26, .19, .068, 1.1], [.30, .06, .26, .40, .52, .38, .18, .068, 1.1]] },
+        base:  { box: [1.15, 2.75] }
+      }[kind];
+      function shape(x, y, z, inset) {
+        x = Math.abs(x);
+        var d, i;
+        if (kind === 'base') {                                                     // the sacrum: five fused into a wedge, four pairs of windows, a tail
+          var t = Math.max(0, Math.min(1, (y + .42) / 1.95)), cz = -.5 + .42 * Math.sin(t * 2.3) * t , half = .86 * Math.pow(Math.max(0, Math.cos(t * 1.5708)), 1.25) + .15, deep = .36 * Math.pow(1 - t, .8) + .11;
+          var qx = x / half, qz = (z - cz - .1) / deep, kk = Math.pow(Math.pow(qx, 2.6) + Math.pow(Math.abs(qz), 2.6), 1 / 2.6);
+          d = (kk - 1) * deep; d = -melt(-d, .30 + y + .10 * Math.min(1, Math.abs(x)), .42); d = -melt(-d, 1.55 - y, .2);
+          d = melt(d, block(x, y, z, .62, .46, .36, -.5, 0), .16);
+          for (i = 0; i < 4; i++) { var yy = .12 + i * .36, hole = Math.hypot(x - (.40 - i * .065), y - yy) - (.105 - i * .014); d = -melt(-d, hole, .09); }
+          for (i = 0; i < 4; i++) d = melt(d, limb(x, y, z, [0, .0 + i * .36, -.05 + .12 * Math.sin(i * .8), 0, .1 + i * .36, .18 + .16 * Math.sin(i * .8) - i * .03, .10, .07 - i * .006]), .12);
+          d = melt(d, limb(x, y, z, [.32, -.2, 0, .34, -.5, .1, .12, .09]), .1);
+          d = melt(d, limb(x, y, z, [0, 1.62, -.06, 0, 1.86, -.16, .17, .13, .72]), .07);
+          d = melt(d, limb(x, y, z, [0, 1.98, -.22, 0, 2.12, -.32, .115, .09, .8]), .05);
+          return melt(d, limb(x, y, z, [0, 2.24, -.4, 0, 2.34, -.5, .075, .05]), .04);
+        }
+        var X = x / S.a, Z = (z - S.cz) / S.b, Y, sway = Math.sin(y * 7 + z * 4) * Math.sin(z * 6 - x * 3);
+        if (inset) {                                                               // the heart: a soft block of color, and the gel of the disc below
+          Y = y / (S.h * .80); X /= .80; Z /= .74; X *= X; Y *= Y; Z *= Z;
+          d = (Math.pow((X + Z) * (X + Z) + Y * Y * Y, .22) - 1) * .26 + .02 * sway;
+          Y = (y - .5) / .05; X = x / (S.a * .74); Z = (z - S.cz) / (S.b * .70);
+          return Math.min(d, (Math.sqrt(X * X + Y * Y + Z * Z) - 1) * .05);
+        }
+        d = block(x, y, z, S.a, S.b, S.h, S.cz, 0);
+        for (i = 0; i < S.limbs.length; i++) d = melt(d, limb(x, y, z, S.limbs[i]), .15);
+        d += .011 * sway + .007 * Math.sin(x * 11 + y * 5) * Math.sin(y * 9 - z * 7);   // poured by hand
+        X = Math.sqrt(X * X + Z * Z) / .90; Y = Math.max(Math.abs(y - .5) - .035, 0);    // the disc that sits under it
+        Z = Math.max((X - 1) * S.b * .9 + .035, 0);
+        return melt(d, Math.sqrt(Y * Y + Z * Z) - .035, .08);
+      }
+      function mesh(inset) {
+        var B = S.box, nx = Math.ceil(B[0] * 2 / step) + 2, y0 = kind === 'base' ? -.75 : -B[1], ny = Math.ceil((B[1] - y0) / step) + 2, nz = Math.ceil(2.6 / step) + 2, x0 = -nx * step / 2, z0 = -1.2;
+        var f = new Float32Array(nx * ny * nz), i, j, k, c, e = .004, at = new Int32Array(nx * ny * nz).fill(-1), v = [], idx = [];
+        for (k = 0, c = 0; k < nz; k++) for (j = 0; j < ny; j++) for (i = 0; i < nx; i++, c++) f[c] = shape(x0 + i * step, y0 + j * step, z0 + k * step, inset);
+        var sx = 1, sy = nx, sz = nx * ny, corner = [0, sx, sy, sx + sy, sz, sx + sz, sy + sz, sx + sy + sz], edges = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
+        for (k = 0; k < nz - 1; k++) for (j = 0; j < ny - 1; j++) for (i = 0; i < nx - 1; i++) {
+          c = i + j * sy + k * sz;
+          var px = 0, py = 0, pz = 0, n = 0;
+          for (var q = 0; q < 12; q++) {
+            var a = edges[q][0], b = edges[q][1], fa = f[c + corner[a]], fb = f[c + corner[b]];
+            if (fa < 0 === fb < 0) continue;
+            var t = fa / (fa - fb);
+            px += (a & 1) + ((b & 1) - (a & 1)) * t; py += (a >> 1 & 1) + ((b >> 1 & 1) - (a >> 1 & 1)) * t; pz += (a >> 2) + ((b >> 2) - (a >> 2)) * t; n++;
+          }
+          if (!n) continue;
+          var x = x0 + (i + px / n) * step, y = y0 + (j + py / n) * step, z = z0 + (k + pz / n) * step, gx, gy, gz, gl;
+          for (q = 0; q < 4; q++) {                                                // onto the surface, and its exact direction there
+            gx = shape(x + e, y, z, inset) - shape(x - e, y, z, inset); gy = shape(x, y + e, z, inset) - shape(x, y - e, z, inset); gz = shape(x, y, z + e, inset) - shape(x, y, z - e, inset);
+            gl = Math.sqrt(gx * gx + gy * gy + gz * gz) || 1;
+            if (q < 3) { var m = Math.max(-step, Math.min(step, shape(x, y, z, inset) / (gl / (2 * e)))) / gl; x -= gx * m; y -= gy * m; z -= gz * m; }
+          }
+          at[c] = v.length / 6; v.push(x, y, z, gx / gl, gy / gl, gz / gl);
+        }
+        function quad(a, b, c2, d, flip) { if (a < 0 || b < 0 || c2 < 0 || d < 0) return; if (flip) idx.push(a, b, c2, a, c2, d); else idx.push(a, c2, b, a, d, c2); }
+        for (k = 1; k < nz - 1; k++) for (j = 1; j < ny - 1; j++) for (i = 1; i < nx - 1; i++) {
+          c = i + j * sy + k * sz; var s = f[c] < 0;
+          if (s !== f[c + sx] < 0) quad(at[c], at[c - sy], at[c - sy - sz], at[c - sz], s);
+          if (s !== f[c + sy] < 0) quad(at[c], at[c - sz], at[c - sx - sz], at[c - sx], s);
+          if (s !== f[c + sz] < 0) quad(at[c], at[c - sx], at[c - sx - sy], at[c - sy], s);
+        }
+        return { v: new Float32Array(v), i: new Uint32Array(idx) };
+      }
+      return { kind: kind, shell: mesh(0), core: kind === 'base' ? null : mesh(.1) };
+    }
+
+    function lin(hex) { return [1, 3, 5].map(function (i) { var c = parseInt(hex.slice(i, i + 2), 16) / 255; return c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); }); }
+    function raw(hex) { return [1, 3, 5].map(function (i) { return parseInt(hex.slice(i, i + 2), 16) / 255; }); }
+    function flat(list) { return new Float32Array([].concat.apply([], list)); }
+
+    /* ------------------------------------------------ Letters: the font's own outlines, given depth and a rounded edge */
+    var GLYPHS = {P:[505,['kgC1AJIANAHsADQBCQE3ASEBQAEzAU4BPQFeAUQBcgFJAYoBSgGnAUgByQFAAeUBNAH6ASQBCgINARMC8gAWApIAFgKSAJQCAAGUAiwBkQJYAYYCgAF1AqQBXAK6AUcCzAEuAtsBEgLmAfEB7QHNAe8BpQHtAX8B5wFcAdwBPQHOASABtQEAAZYB5QBwAdAARgHBABUBuADgALUA','HgAAAB4AlAK8AJQCvAAAAA=='],'GBcWIB8eGhkYHh0cHBsaIiEgFhUUJCMiFBMSJiUkGhgWAQAmAgEmAwImAyYkBAMkBQQkBSQiBgUiIB4cERAPEhEPEg8OFBIOFA4NFA0MFhQMFgwLBiIgBwYgGhYLGgsKCAcgCCAcCQgcHBoKHAoJJyopKSgn'],r:[349,['HAAAABwAJAEcABACqAAQAqgAQwGwAEMBswB2AboAoQHDAMQBzwDfAd0A9QHtAAQC/wAPAhIBFQInARcCPQEUAlQBDAJNAVwBPwFjATABaAEVAWsBAgFpAfEAZAHjAFwB1wBQAc0AQQHFAC4BvwAXAbwA/QC7AN8AuwAAAA=='],'ExIREA8ODQwLCwoJEA4NCQgHDQsJBwYFEA0JExEQExAJFBMJFAkHFRQHFhUHFxYHGBcHGRgHGQcFGhkFGgUEGxoEHBsEHRwEBAMCBAIBHQQBAB4dHQEA'],a:[472,['kwDz/3AA9/9QAAIAPgANAC0AHAAgAC4AFQBEAA8AXQANAHoADwCXABUAsQAeAMcAMwDiAEwA+ABqAAkBigAWAaoAHwHIACgB4AAuAfMANAECATkBEwFCAR4BTAEjAVgBJQFoASMBeQEeAYcBFgGSAQsBmwH+AJ8B7gChAd0AngHNAJcBwACKAbYAdgGyAGUBsABQAbEAOAEeAEUBHgBqASIAiwErAKgBNwDCAUcA2QFZAOwBegACAp8AEQLIABoC9AAdAh8BGgJFARECZgECAoIB7gGYAdQBqgG0AbYBjgG+AWMBwAEyAcABxADAAYIAwAFCAMABAAA3AQAANwFGADcBjwAwAY8AKwFyACMBVgAXAT4ACAEoAPUAFQDgAAYAyQD8/68A9f8=','1wBsAOUAbgDyAHIA/wB7AAsBhgAVAZUAHQGmACIBvAAkAdQAJAEEATwBDQEyAQIBJgH4AAYB6gDmAOAAyADSALsAyQCyAL4AqwCwAKkAngCrAI4ArwCCALcAeADGAG8A'],'BAMCBgUEV1ZVCwoJSEdGVFNSRkVEVVQVLCsqCAcGAElIVRUURENCKikoEhEQKCcmV1UUVxQTVxMSWFcSDQwLNTQzAgEAFhVUDw4NWBIQWVgQWlkQWhAPMzIxNzY1CwkILi0sW1oPBgQCFxZUMC8uREJBOTg3XFsPSEZEXA8NGBdULCooXVwNMzEwAgBICwgGXQ0LJiUkPj08Pz48JiQjKCYjKCMiPzw7QD87QDs6LCgiLCIhLiwhLiEgLiAfMC4fMB8eMB4dMB0cMzAcMxwbMxsaNTMaNRoZNzUZNxkYXl0LX14LOTcYORhUXwsGXwYCXwJIYF9IYWBIYUhESmFES0pETEtETUxETk1ETkRBT05BUE9BUEFAUVBAUlFAVFJAVEA6OjlU'],n:[487,['HAAAABwANwEcABACogAQAqIASAGqAEgBrgB3AbQAoAG+AMIBywDfAdsA9gHuAAcCBQETAh8BGwI9AR0CYAEaAn0BEAKWAf8BqgHoAboByQHFAaQBzAF3Ac4BQwHOAQAAMAEAADABIwEvAUQBKwFfASUBdAEcAYIBDwGLAf8AjgHwAIwB4wCFAdgAeQHOAGkBxwBUAcEAPAG9AB4BuwD9ALoA2AC6AAAA'],'DAsKDg0MEhEQCgkIEA8OFBMSCAcGFhUUDgwKEhAOCggGFhQSCgYFEg4KBAMCBAIBBQQBACkoAQAoASgnAScmBQEmBSYlBSUkCgUkCiQjCiMiCiIhCiEgCiAfCh8eCh4dCh0cEgocFhIcFhwbFhsaFhoZGRgXGRcW'],v:[469,['hwAAAAIAEAKpABAC6gCFAO4AhQAzARAC0wEQAk4BAAA='],'BgUEBwYEBwQDAAcDAwIBAwEA'],A:[550,['AwAAAKkAlAJ/AZQCIwIAAHwBAAAVARgCDgEYAqoAAAA=','dAByAHQA3QC6Ad0AugFyAA=='],'AAcGAQAGAQYFAgEFBQQDBQMCCAsKCgkI'],p:[497,['HAB1/xwALwEcABACpwAQAqcAawGuAGsBtACTAb0AtQHIANIB1ADqAeQA/QH1AAsCCQEVAh8BGwI4AR0CWAEaAnUBEAKQAf8BpwHoAboBygHKAaYB0wGFAdoBYAHeATcB3wEKAd4B3ADaAbIA0wGNAMkBbAC5AUYApQEoAI4BEQB0AQEAWQH3/zsB9P8jAfb/DgH8//oABwDoABYA2QApAMwAQADAAFwAtwB8ALAAoACnAKAAsABkALgAKAC6APH/ugB1/w==','AQF5AA8BewAbAYEAJAGKADABoAA4Ab0APAHhAD4BCwE8ATcBNwFcAS4BeAEjAY0BGgGWAQ8BnAECAZ4B9ACbAeYAkwHaAIYBzwB1AcYAYQG/AEoBugAwAbkAFAG5AAYBugDsAL0A1ADCAL8AyACsANAAnADYAJAA4gCGAOwAfgD3AHoA'],'DAsKJSQjJyYlDg0MCgkIIyIhKSgnISAfERAPExIRHx4dCAcGFhUUHBsaDw4MKyopJyUjGBcWDAoIGhkYFBMRIyEfHx0cCAYFLy4tEQ8MKyknGDg3Ghg3Gjc2HBo2HDY1HDU0Hxw0Ix80JyM0JzQzJzMyJzIxJzFRJ1FQJ1BPJ09OJ05NKydNK01MK0xLLCtLLEtKLEpJLElILEhHLEdGOTgYORgWOjkWOhYUOzoUOxQRPDsRPBEMPTwMPQwIPj0IPz4IQD8IQUAIQkEIQ0IIQwgFREMFRUQFRQUERkUEADAvLEYELy0sBAMCBAIBLAQBAC8sLAEA'],e:[467,['+QDz/88A9f+qAPz/igAIAG8AFwBXACoARABAADQAWQAnAHYAHgCUABUAxwASAP0AFQA1AR4AagEnAIsBMwCpAUMAxgFWAN8BbQD0AYgABgKmABMCyQAaAvEAHQIYARsCOgETAlgBCAJyAfcBiAHjAZsBygGqAa4BtAGOAbsBbAG+AUYBvQEeAbgB9ACuAO0ArgDjALIAwAC3AKQAwACOAMoAfQDXAHIA5wBqAPkAaAAJAWoAFgFwACEBeQAoAYYALQGUADABpQAxAcsAwQHBAMMBngDAAXsAtQFYAKMBOACSASUAfQEUAGQBBgBFAfv/IgH1/w==','KwFBASsBSgEpAWIBJQF1AR8BhgEYAZIBDQGbAQABoAHxAKIB4QCgAdMAmgHIAJABuwB5AbMAXAGvAD0B'],'OTg3BwYFGxoZNTQzOzo5BQQDEhEQHRwbCQgHFBMSEA8OGRgXHx4dAwIBNzY1IiEgFhUUADw7Dg0MGRcWIB8dCwoJOzk3AwEABwUDHRsZFBIQNzUzMzIxID49Pz4gPyAdQD8dQUAdQR0ZQkEZQ0IZQxkWREMWRUQWRkUWRhYUR0YUSEcUSBQQSUgQSRAOSkkOMzEwNzMwNzAvNy8uOzcuOy4tOy0sADssACwrACsqACopAwApAykoAygnBwMnBycmCQcmIiA9CSYlDgwLS0oOSw4LCSUkCwkkSwskSyQjIyI9Iz1L'],c:[465,['+gDz/9IA9f+tAP3/jgAIAHIAGQBaACwARgBEADUAXgAoAHsAHgCaABUAzAASAAIBFQA5AR4AbAEoAI0BNQCrAUUAxwFZAOABcQD1AYwABgKsABMC0AAaAvgAHQIcARsCPAEVAlgBCwJwAf0BjAHmAaEBywGwAawBuAGJAboBZAG2AT4BKgExASwBUgEoAW4BIQGEARYBlQEHAaAB9ACjAeQAoAHWAJkBygCNAcEAfAG6AGcBtQBOAbIAMQGxAA8BsgDsALUAzgC5ALMAvwCcAMcAigDSAHwA3QBxAOsAawD7AGkACwFrABkBcgAjAX4ALgGUADMBsAA0Ac0AMgHpAMEB3gDFAbMAwgGJALwBbgCyAVUApAE9AJMBKAB9ARYAYwEHAEUB/P8iAfX/'],'RENCRkVEGhkYSEdGBgUECAcGExIRERAPBAMCIB8eHRwbSklIDw4NGBcWFRQTQkFAAgEACgkIGxoYHh0bRkRCAEpIGBYVDQwLCAYEIiEgExEPQD8+QD49QkA9Qj08RkI8Rjw7SEY7SDs6SDo5AEg5ADk4ADg3AgA3Ajc2AjY1BAI1BDU0IyIgIyAeJCMeJB4bJSQbJRsYJiUYJyYYJxgVKCcVKSgVKRUTKikTKyoTKxMPLCsPCwoIBDQzCAQzCDMyLA8NLSwNLi0NCDIxLg0LLy4LMC8LMTALMQsI'],h:[486,['HAAAABwAJAEcALICugCyAroARAK5ACsCuAAMArEAwgGoAHoBpABaAaEAPwGqAD8BsQBxAbkAnQHEAMEB0gDfAeMA9gH2AAgCDQETAiYBGwJBAR0CYwEZAoABDwKYAf0BrAHkAbgBywHCAawByAGJAc0BYAHOATMBzgEAADABAAAwASIBLwFEASsBYAElAXQBHAGCARABigEAAY0B8gCLAeUAhAHaAHkB0ABpAcgAVQHCADwBvgAfAbsA/gC6ANgAugAAAA=='],'EhEQFBMSFxYVGRgXEA8OGxoZFRQSDg0MHRwbEhAOBwYFGRcVBQQDDgwLHRsZFRIOCAcFBQMCCQgFGRUOADAvAQAvAS8uAS4tCgkFHRkOBQIBCgUBCgEtCwotCy0sCywrDgsrDisqDiopDikoDignDicmDiYlHQ4lHSUkHSQjHSMiHSIhHSEgIB8eIB4d'],l:[212,['HAAAABwAsgK5ALICuQAAAA=='],'AAMCAgEA']};
+    var DEPTH = .2, EDGE = .011, shapes = {}, letters = [];
+    function bytes(b64) { var s = atob(b64), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
+    function solid(ch) {
+      var g = GLYPHS[ch], out = [], rings = [], i, k;
+      function v(p, n) { out.push(p[0], p[1], p[2], n[0], n[1], n[2]); }
+      g[1].forEach(function (code) {
+        var b = new Int16Array(bytes(code).buffer), c = [];
+        for (var i = 0; i < b.length; i += 2) c.push([b[i] / 1000, -b[i + 1] / 1000]);
+        rings.push(c);
+      });
+      var face = [], STEPS = 4, prof = [];
+      for (k = 0; k <= STEPS; k++) { var q = k / STEPS * Math.PI / 2; prof.push([EDGE * (1 - Math.sin(q)), -EDGE * (1 - Math.cos(q)), Math.sin(q), Math.cos(q)]); }
+      for (k = STEPS; k >= 0; k--) { var p = prof[k]; prof.push([p[0], -DEPTH - p[1], p[2], -p[3]]); }        // inset, z, outward, forward
+      rings.forEach(function (c) {
+        var n = c.length, e = c.map(function (p, i) { var q = c[(i + 1) % n], dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy); return [dy / l, -dx / l]; });   // outward, with y down
+        var mit = c.map(function (p, i) { var a = e[(i + n - 1) % n], b = e[i], g = Math.max(1 + a[0] * b[0] + a[1] * b[1], .35); return [(a[0] + b[0]) / g, (a[1] + b[1]) / g, g]; });
+        c.forEach(function (p, i) { face.push([p[0] - mit[i][0] * EDGE, p[1] - mit[i][1] * EDGE]); });
+        c.forEach(function (p, i) {
+          var j = (i + 1) % n, ends = [[i, (i + n - 1) % n], [j, j]].map(function (s, side) {
+            var other = e[s[1]], mine = e[i], soft = other[0] * mine[0] + other[1] * mine[1] > .8, nx = mine[0], ny = mine[1];
+            if (soft) { nx += other[0]; ny += other[1]; var l = Math.hypot(nx, ny); nx /= l; ny /= l; }
+            return [c[s[0]], mit[s[0]], nx, ny];
+          });
+          for (var k = 0; k < prof.length - 1; k++) {
+            var quad = [[0, k], [1, k], [1, k + 1], [0, k], [1, k + 1], [0, k + 1]];
+            quad.forEach(function (w) { var s = ends[w[0]], f = prof[w[1]]; v([s[0][0] - s[1][0] * f[0], s[0][1] - s[1][1] * f[0], f[1]], [s[2] * f[2], s[3] * f[2], f[3]]); });
+          }
+        });
+      });
+      var t = bytes(g[2]);
+      for (i = 0; i < t.length; i++) v([face[t[i]][0], face[t[i]][1], 0], [0, 0, 1]);
+      for (i = 0; i < t.length; i++) v([face[t[i]][0], face[t[i]][1], -DEPTH], [0, 0, -1]);
+      return out;
+    }
+
+    /* ------------------------------------------------ GPU plumbing */
+    var P = {}, bones = {}, vaoType, vaoCord, pathTex, depthTex, depthBuf, scene, still, sharp, backs, castA, castB, SUN = 2048, RINGS = 180, SIDES = 10, halfFloat = false, ready = 0;
+    function program(name, v, f) {
+      var p = gl.createProgram();
+      [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].forEach(function (s) {
+        var h = gl.createShader(s[0]); gl.shaderSource(h, s[1]); gl.compileShader(h); gl.attachShader(p, h);
+        if (!gl.getShaderParameter(h, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(name + ' ' + gl.getShaderInfoLog(h));
+      });
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(name + ' ' + gl.getProgramInfoLog(p));
+      var u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0;
+      for (var i = 0; i < n; i++) { var a = gl.getActiveUniform(p, i); u[a.name.replace('[0]', '')] = gl.getUniformLocation(p, a.name); }
+      P[name] = { p: p, u: u };
+    }
+    function texture(w, h, inner, format, type, filter) {
+      var t = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, inner, w, h, 0, format, type, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      return t;
+    }
+    function target(w, h, o) {                                                     // o: format, type, filter, depth, samples
+      o = o || {};
+      var t = { w: w, h: h, fb: gl.createFramebuffer() };
+      if (!o.samples) t.tex = texture(w, h, o.inner || gl.RGBA8, gl.RGBA, o.type || gl.UNSIGNED_BYTE, o.filter || gl.LINEAR);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb);
+      if (o.samples) { t.c = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, t.c); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, o.samples, gl.RGBA8, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, t.c); }
+      else gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t.tex, 0);
+      if (o.deep) {
+        t.z = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, t.z);
+        if (o.samples) gl.renderbufferStorageMultisample(gl.RENDERBUFFER, o.samples, gl.DEPTH_COMPONENT24, w, h); else gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h);
+        gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, t.z);
+      }
+      return t;
+    }
+    function drop(t) { if (t) { if (t.tex) gl.deleteTexture(t.tex); if (t.c) gl.deleteRenderbuffer(t.c); if (t.z) gl.deleteRenderbuffer(t.z); gl.deleteFramebuffer(t.fb); } }
+    function mesh(v, idx) {
+      var m = { vao: gl.createVertexArray(), n: idx.length };
+      gl.bindVertexArray(m.vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
+      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+      gl.bindVertexArray(null);
+      return m;
+    }
+    var molds = {};                                                                // sculpted once, kept in case the GPU needs them again
+    function cast(r) { molds[r.kind] = r; bones[r.kind] = { shell: mesh(r.shell.v, r.shell.i), core: r.core && mesh(r.core.v, r.core.i) }; ready = Object.keys(bones).length; if (ready === 4) { born = 0; if (pieces) { paint(); wake(); } } }
+    function carve() {
+      var kinds = ['chest', 'neck', 'waist', 'base'], step = Math.min(innerWidth, innerHeight) < 600 ? .04 : .035;
+      if (Object.keys(molds).length === 4) return kinds.forEach(function (k) { cast(molds[k]); });
+      try {
+        var url = URL.createObjectURL(new Blob(['var sculpt=' + sculpt + ';onmessage=function(e){var r=sculpt(e.data[0],e.data[1]),t=[r.shell.v.buffer,r.shell.i.buffer];if(r.core)t.push(r.core.v.buffer,r.core.i.buffer);postMessage(r,t);};'], { type: 'text/javascript' }));
+        kinds.forEach(function (k) { var w = new Worker(url); w.onmessage = function (e) { cast(e.data); w.terminate(); }; w.onerror = function () { w.terminate(); cast(sculpt(k, .05)); }; w.postMessage([k, step]); });
+      } catch (e) { kinds.forEach(function (k) { cast(sculpt(k, .05)); }); }
+    }
+    function setup() {
+      program('type', LETTER_V, LETTER_F); program('bone', BONE_V, BONE_F); program('cord', CORD_V, CORD_F); program('dust', DUST_V, DUST_F); program('sky', FULL_V, SKY_F); program('blur', FULL_V, BLUR_F); program('copy', FULL_V, COPY_F);
+      halfFloat = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
+      var grid = [], idx = [], i, j;
+      for (j = 0; j < RINGS; j++) for (i = 0; i <= SIDES; i++) grid.push(j, i / SIDES);
+      for (j = 0; j < RINGS - 1; j++) for (i = 0; i < SIDES; i++) { var a = j * (SIDES + 1) + i, b = a + SIDES + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+      vaoCord = gl.createVertexArray(); gl.bindVertexArray(vaoCord);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(grid), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+      pathTex = texture(RINGS, 1, gl.RGBA32F, gl.RGBA, gl.FLOAT, gl.NEAREST);
+      var all = [];
+      Object.keys(GLYPHS).forEach(function (ch) { var s = solid(ch); shapes[ch] = { first: all.length / 6, count: s.length / 6, wide: GLYPHS[ch][0] / 1000 }; for (var i = 0; i < s.length; i++) all.push(s[i]); });
+      vaoType = gl.createVertexArray(); gl.bindVertexArray(vaoType);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(all), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
+      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
+      gl.bindVertexArray(null);
+      depthTex = texture(SUN, SUN, gl.DEPTH_COMPONENT24, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
+      depthBuf = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, depthBuf);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depthTex, 0);
+      gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      scene = still = sharp = backs = castA = castB = null; bones = {}; ready = 0; pieces = false;
+      carve();
+    }
+
+    /* ------------------------------------------------ Where everything goes */
+    var H = 0, dpr = 1, level = 0, narrow = false, phone = false, D = 1500, em = 100, base1 = 0, left0 = 0, pieces = false, nameTop = 0, nameEnd = 0;
+    var U = 150, edge = 0, midX = 0, length = 0, runs = [];
+    // Three from the neck, twelve from the chest, five from the waist, and the sacrum.
+    var BACK = ['neck', 'neck', 'neck'].concat(Array(12).fill('chest'), Array(5).fill('waist'), ['base']), N = BACK.length;
+    var SIZE = BACK.map(function (k, i) { return k === 'neck' ? .82 + i * .05 : k === 'chest' ? .95 + (i - 3) * .011 : k === 'waist' ? 1.09 + (i - 15) * .016 : 1.12; });
+    var along = [0];                                                               // how far down the spine each one sits, in units
+    for (var b = 1; b < N; b++) along.push(along[b - 1] + (SIZE[b - 1] + SIZE[b]) / 2 * (BACK[b] === 'neck' ? .86 : BACK[b] === 'base' ? 1 : .985));
+
+    function layout() {
+      survey();
+      narrow = W < 1100; phone = W < 700;
+      H = Math.min(innerHeight + OVER * 2, docH);
+      D = Math.max(1000, Math.min(1500, W * 1.05));
+      var off = scrollY, box = main.getBoundingClientRect();
+      edge = narrow ? -999 : box.right - parseFloat(getComputedStyle(main).paddingRight);
+
+      em = parseFloat(getComputedStyle(h1).fontSize);                              // the letters stand where the heading's words are
+      var old = letters; letters = [];
+      words.forEach(function (w, line) {
+        var b = w.getBoundingClientRect(), x = b.left, y = b.top + off + b.height / 2 + em * .33;
+        if (!line) { base1 = y; left0 = x; }
+        w.textContent.split('').forEach(function (ch) {
+          var s = shapes[ch], was = old[letters.length];
+          letters.push({ ch: ch, x: x, y: y, line: line, cx: x + s.wide * em / 2, cy: y - em * .28, w: s.wide * em, rx: was ? was.rx : 0, ry: was ? was.ry : 0, z: was ? was.z : 0, vx: 0, vy: 0, vz: 0, spin: 0 });
+          x += (s.wide - .022) * em;
+        });
+      });
+      nameTop = base1 - em * 1.2; nameEnd = base1 + em * 1.6;
+
+      U = narrow ? Math.min(W * .27, phone ? 112 : 136) : Math.min((W - edge) * .365, innerHeight * .205, 230);
+      midX = narrow ? W / 2 : edge + (W - edge) * .535;
+      length = along[N - 1] * U;
+      runs = narrow ? slots.map(function (s, k) {                                  // no room beside the text: it crosses the gaps between sections instead
+        var r = s.getBoundingClientRect();
+        return { y: r.top + off + r.height * .5, h: r.height, at: (W / 2 / U + 1.1) + (along[N - 1] + 2.1 - W / U - .9) * k / (slots.length - 1) };
+      }) : [];
+      if (grip) grip.style.left = edge + 10 + 'px';
+
+      var cap = [2, 1.5, 1.1, .8][level];
+      dpr = Math.min(devicePixelRatio || 1, cap, Math.sqrt(9e6 / (W * H)));          // and never more than nine million pixels
+      var pw = Math.round(W * dpr), ph = Math.round(H * dpr), most = Math.min(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), 8192);
+      if (ph > most) { dpr *= most / ph; pw = Math.round(W * dpr); ph = most; }
+      if (cv.width !== pw || cv.height !== ph || !castA) {
+        cv.width = pw; cv.height = ph;
+        [scene, still, sharp, backs, castA, castB].forEach(drop);
+        scene = target(pw, ph, { deep: true, samples: Math.min(level < 2 ? 4 : 2, gl.getParameter(gl.MAX_SAMPLES)) });
+        still = target(pw, ph); gl.bindTexture(gl.TEXTURE_2D, still.tex); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        sharp = target(pw, ph);
+        var bh = level < 1 ? 1 : 2;
+        backs = halfFloat ? target(Math.ceil(pw / bh), Math.ceil(ph / bh), { inner: gl.RGBA16F, type: gl.HALF_FLOAT, deep: true }) : null;
+        var q = 4 * dpr; castA = target(Math.ceil(pw / q), Math.ceil(ph / q)); castB = target(Math.ceil(pw / q), Math.ceil(ph / q));
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      }
+      cv.style.width = W + 'px'; cv.style.height = H + 'px';
+      pieces = true;
+    }
+
+    /* ------------------------------------------------ How every bone stands, this instant */
+    var clock = 0, time = 0, born = 0, mouse = { cx: 0, cy: 0, x: 0, y: 0, on: 0, to: 0 }, lean = { x: 0, y: 0 }, held = -1, grab = 0, burst = 0;
+    var twist = new Float32Array(N), vtwist = new Float32Array(N), slide = new Float32Array(N), vslide = new Float32Array(N), tip = new Float32Array(N), turnBy = new Float32Array(N), flash = new Float32Array(N), glow = new Float32Array(N);
+    function ease(u) { u = u < 0 ? 0 : u > 1 ? 1 : u; return u * u * (3 - 2 * u); }
+    function back(u) { u = Math.max(0, Math.min(1, u)); var c = 1.5, v = u - 1; return 1 + (c + 1) * v * v * v + c * v * v; }
+    function travel() {                                                            // how far the page has carried us along the spine
+      var most = Math.max(1, docH - innerHeight), f = Math.max(0, Math.min(1, scrollY / most)), first = -.15 * U, last = length + 2.75 * U - innerHeight;
+      return first + (last - first) * f;
+    }
+    function bend(s, o) {                                                          // the line through the cord at s units along: x y z, then its direction
+      if (!narrow) {
+        var y = s * U - travel(), a = y / innerHeight, t = scrollY * .0007;
+        o[0] = midX + U * .15 * Math.sin(a * 2.7 + t + .4); o[1] = scrollY + y; o[2] = U * (-.25 + .42 * Math.sin(a * 3.1 + t * 1.3 + 2.2));
+        o[3] = U * .15 * 2.7 / innerHeight * Math.cos(a * 2.7 + t + .4); o[4] = 1; o[5] = U * .42 * 3.1 / innerHeight * Math.cos(a * 3.1 + t * 1.3 + 2.2);
+      } else {
+        var r = o.run, go = (r.y - scrollY - innerHeight * .5) / innerHeight, x = (s - r.at + go * 1.7) * U, b2 = x / W;
+        o[0] = W / 2 + x; o[1] = r.y + U * .16 * Math.sin(b2 * 4 + r.at); o[2] = -U * .35 + U * .3 * Math.cos(b2 * 5 + r.at);
+        o[3] = 1; o[4] = U * .16 * 4 / W * Math.cos(b2 * 4 + r.at); o[5] = -U * .3 * 5 / W * Math.sin(b2 * 5 + r.at);
+      }
+      return o;
+    }
+    var posed = [], o6 = [0, 0, 0, 0, 0, 0];
+    function pose(top) {
+      posed.length = 0;
+      (narrow ? runs : [null]).forEach(function (run, r) {
+        if (run && (run.y + run.h < top - 60 || run.y - run.h > top + H + 60)) return;
+        o6.run = run;
+        for (var i = 0; i < N; i++) {
+          var o = bend(along[i] + slide[i], o6), far = BACK[i] === 'base' ? 2.9 : 1.5;
+          if (narrow ? o[0] < -U * far || o[0] > W + U * 1.5 : o[1] < top - U * far || o[1] > top + H + U * 1.5) continue;
+          var k = narrow ? o[0] / W * 6 : (o[1] - scrollY) / U, t = born > 8 ? 1 : (born - .15 - Math.max(0, k) * .11) / 1.15, g = back(t), s = SIZE[i] * U * Math.max(0, Math.min(1, t * 2.2));
+          if (s <= 0) continue;
+          // y of the bone runs along the line; yaw is everything that turns it on the cord
+          var l = Math.hypot(o[3], o[4], o[5]), yx = o[3] / l, yy = o[4] / l, yz = o[5] / l;
+          var yaw = (narrow ? 4.7 : 5.25) + i * .15 + (narrow ? (run.y - scrollY) * .0016 : 3.5 * Math.min(1, scrollY / Math.max(1, docH - innerHeight))) + twist[i] + turnBy[i] + .16 * Math.sin(time * .33 + i * .22) + (1 - g) * 3.4;
+          var zx = narrow ? 0 : 0, rx, ry, rz, q;
+          // a frame around that direction: z leans at the viewer, x completes it
+          zx = -yx * yz; var zy = -yy * yz, zz = 1 - yz * yz; q = Math.hypot(zx, zy, zz); zx /= q; zy /= q; zz /= q;
+          rx = yy * zz - yz * zy; ry = yz * zx - yx * zz; rz = yx * zy - yy * zx;
+          var c = Math.cos(yaw), n = Math.sin(yaw), tc = Math.cos(tip[i]), tn = Math.sin(tip[i]);
+          var Xx = rx * c - zx * n, Xy = ry * c - zy * n, Xz = rz * c - zz * n, Zx = rx * n + zx * c, Zy = ry * n + zy * c, Zz = rz * n + zz * c;
+          var Yx = yx * tc + Zx * tn, Yy = yy * tc + Zy * tn, Yz = yz * tc + Zz * tn; Zx = Zx * tc - yx * tn; Zy = Zy * tc - yy * tn; Zz = Zz * tc - yz * tn;
+          var p = { i: i, kind: BACK[i], m: new Float32Array([Xx * s, Xy * s, Xz * s, Yx * s, Yy * s, Yz * s, Zx * s, Zy * s, Zz * s]), s: s,
+            c: [o[0] + (1 - g) * U * (i % 2 ? 2.6 : narrow ? -2.6 : -.5), o[1] + (1 - g) * U * .6, o[2] + (1 - g) * 620], wall: -U * 1.15, fade: narrow ? run.y + run.h * .62 : 1e7 };
+          posed.push(p);
+        }
+      });
+    }
+
+    /* ------------------------------------------------ Colors */
+    var WARM = ['#FF6A6A', '#FF5E86', '#FF5FB0', '#E05CF0', '#A55BFF', '#6E63FF', '#4C86FF', '#5A78FF', '#9A5CFF', '#EE5ACF', '#FF5E92', '#FF6E5E'];
+    var COOL = ['#FFA071', '#FF8C9A', '#C76BFF', '#8B6BFF', '#FF6FC0', '#3FB4FF', '#8F6BFF', '#39C6F4', '#FF70B8', '#8C66FF', '#FFA06B', '#FF5FA8'];
+    var STOCK = ['#1FD6B8', '#FF8A5C', '#5C9DFF', '#FFC93F', '#FF6396', '#9D80FF', '#38D8F6', '#FF6B60', '#5581FF', '#A9E54C', '#E36FF4', '#33DFA2'].map(lin);
+    var warm = WARM.map(lin), cool = COOL.map(lin), night = false, dye = 0, dyed = [1, 1, 1], picked = -1, moves = null, heart = { dir: 1, pace: 1 };
+    function blend(list, t) { t = Math.max(0, Math.min(list.length - 1.001, t)); var k = Math.floor(t), f = t - k; return [0, 1, 2].map(function (d) { var c = list[k][d] + (list[k + 1][d] - list[k][d]) * f; return c + (dyed[d] - c) * dye * .92; }); }
+    function tone(i) { return [blend(warm, i / (N - 1) * 11), blend(cool, i / (N - 1) * 11)]; }
+    var beats = [0, 4, 8, 12, 16, 20].map(function (x) { return { x: x }; });
+
+    /* ------------------------------------------------ Drawing */
+    var eye = [0, 0, 0], win = [0, 0, 0, 0], sunL = (function (v) { var l = Math.hypot(v[0], v[1], v[2]); return v.map(function (c) { return c / l; }); })([-.42, -.62, 1]), sun = new Float32Array(16), zoneHue = [0, 0, 0];
+    function aim() {                                                               // an orthographic view from the light that covers the window
+      var f = sunL, r = [f[2], 0, -f[0]], l = Math.hypot(r[0], r[2]); r = [r[0] / l, 0, r[2] / l];
+      var u = [f[1] * r[2] - f[2] * r[1], f[2] * r[0] - f[0] * r[2], f[0] * r[1] - f[1] * r[0]], c = [W / 2, win[1] + H / 2, 0], hx = W / 2 * Math.abs(r[0]) + 240, hy = H / 2 * Math.abs(u[1]) + W / 2 * Math.abs(u[0]) + 240, hz = 1500;
+      function row(k, v, h, sgn) { for (var i = 0; i < 3; i++) sun[i * 4 + k] = sgn * v[i] / h; sun[12 + k] = -sgn * (v[0] * c[0] + v[1] * c[1] + v[2] * c[2]) / h; }
+      row(0, r, hx, 1); row(1, u, hy, 1); row(2, f, hz, -1); sun[15] = 1;
+    }
+    function bind(unit, tex, loc) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tex); if (loc) gl.uniform1i(loc, unit); }
+    function use(name, pass) {
+      var p = P[name], u = p.u;
+      gl.useProgram(p.p);
+      if (u.uEye) gl.uniform3fv(u.uEye, eye);
+      if (u.uWin) gl.uniform4fv(u.uWin, win);
+      if (u.uL) gl.uniform3fv(u.uL, sunL);
+      if (u.uSun) gl.uniformMatrix4fv(u.uSun, false, sun);
+      if (u.uPass) gl.uniform1i(u.uPass, pass);
+      if (u.uNight) gl.uniform1f(u.uNight, night ? 1 : 0);
+      if (u.uRes) gl.uniform2f(u.uRes, cv.width, cv.height);
+      if (u.uDepth) bind(1, pass === 1 ? null : depthTex, u.uDepth);
+      return u;
+    }
+    function drawBones(kind, pass) {                                               // kind: 0 the front of the glass, 1 its back as data, 2 cores, 3 its back as light
+      if (ready < 4 || !posed.length) return;
+      var u = use('bone', pass || 0);
+      gl.uniform1i(u.uKind, kind); gl.uniform1f(u.uUnit, U); gl.uniform1f(u.uTime, time);
+      gl.uniform3fv(u.uZone, zoneHue);
+      gl.uniform4f(u.uSpin, Math.cos(lean.x * .42), Math.sin(lean.x * .42), Math.cos(lean.y * .3), Math.sin(lean.y * .3));
+      if (kind === 1 && backs) gl.uniform2f(u.uRes, backs.w, backs.h);
+      bind(0, kind === 0 ? still.tex : null, u.uScene); bind(2, kind === 0 && backs ? backs.tex : null, u.uBack);
+      posed.forEach(function (p) {
+        var b = bones[p.kind], m = kind === 2 ? b.core : b.shell;
+        if (!m) return;
+        var t = tone(p.i);
+        gl.uniformMatrix3fv(u.uM, false, p.m); gl.uniform3fv(u.uC, p.c);
+        gl.uniform3fv(u.uCoreA, t[0]); gl.uniform3fv(u.uCoreB, t[1]);
+        gl.uniform1f(u.uGlow, glow[p.i]); gl.uniform1f(u.uLone, p.i === N - 1 ? 1 : 0); gl.uniform1f(u.uDim, 1);
+        gl.uniform1f(u.uWall, p.wall); gl.uniform1f(u.uFade, p.fade);
+        gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0);
+      });
+    }
+    var path = new Float32Array(RINGS * 4);
+    function drawCord() {
+      if (ready < 4 || born < .2) return;
+      var u = use('cord', 0), t = tone(N / 2);
+      gl.uniform1f(u.uThick, U * .052 * ease((born - .2) / .8));
+      beats.forEach(function (b, k) { gl.uniform4f(BEAT[k], b.x, .62, 1, 0); });
+      (narrow ? runs : [null]).forEach(function (run) {
+        if (run && (run.y + run.h < win[1] || run.y - run.h > win[1] + H)) return;
+        o6.run = run;
+        var a, z, go = run ? (run.y - scrollY - innerHeight * .5) / innerHeight : 0;
+        if (run) { a = run.at - go * 1.7 - W / 2 / U - .4; z = a + W / U + .8; } else { a = (travel() - OVER - 60) / U; z = a + (H + 120) / U; }
+        a = Math.max(a, -.35); z = Math.min(z, along[N - 1] + .2);
+        if (z <= a) return;
+        for (var j = 0; j < RINGS; j++) { var s = a + (z - a) * j / (RINGS - 1), o = bend(s, o6); path[j * 4] = o[0]; path[j * 4 + 1] = o[1]; path[j * 4 + 2] = o[2]; path[j * 4 + 3] = place(s); }
+        bind(0, pathTex, u.uPath); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, RINGS, 1, gl.RGBA, gl.FLOAT, path);
+        var c = tone(place((a + z) / 2)); gl.uniform3fv(u.uCoreA, c[0]); gl.uniform3fv(u.uCoreB, c[1]);
+        gl.bindVertexArray(vaoCord); gl.drawElements(gl.TRIANGLES, (RINGS - 1) * SIDES * 6, gl.UNSIGNED_SHORT, 0);
+      });
+    }
+    function place(s) { for (var i = 1; i < N; i++) if (s < along[i]) return i - 1 + (s - along[i - 1]) / (along[i] - along[i - 1]); return N - 1; }     // units along, to bone number
+    var BEAT = [];
+    function drawDust(front) {
+      if (level > 2) return;
+      var u = use('dust', 0), mid = place((travel() + innerHeight / 2) / U), t = tone(narrow ? 6 : mid), n = phone ? 2200 : narrow ? 4200 : level ? 9000 : 24000;
+      gl.uniform1f(u.uTime, time); gl.uniform1f(u.uUnit, U); gl.uniform1f(u.uPx, dpr); gl.uniform1f(u.uEdge, edge); gl.uniform1f(u.uTravel, narrow ? scrollY : travel());
+      gl.uniform1f(u.uFront, front ? 1 : 0); gl.uniform1f(u.uBurst, burst); gl.uniform3f(u.uBox, midX, narrow ? 0 : win[1], H); gl.uniform1i(u.uMode, narrow ? 1 : 0);
+      gl.uniform3f(u.uMouse, mouse.x, mouse.y, mouse.on); gl.uniform3fv(u.uCoreA, t[0]); gl.uniform3fv(u.uCoreB, t[1]);
+      if (narrow && u.uSlots) { var s = new Float32Array(28); runs.forEach(function (r, k) { if (k < 7) { s[k * 4] = r.y; s[k * 4 + 1] = r.h; } }); gl.uniform4fv(u.uSlots, s); }
+      gl.bindVertexArray(null); gl.drawArrays(gl.POINTS, 0, n);
+    }
+    function drawType(pass) {
+      var u = use('type', pass);
+      gl.uniform3fv(u.uBody, night ? lin('#F4F6FB') : lin('#073B37')); gl.uniform3fv(u.uSide, night ? lin('#6C7BA8') : lin('#0B6A60'));
+      gl.uniform1f(u.uGloss, night ? .07 : .11); gl.uniform1f(u.uSheen, W * .5 - base1 * .55);
+      gl.uniform1f(u.uWall, -.5 * em); gl.uniform1f(u.uFade, base1 + em * 1.5);
+      gl.bindVertexArray(vaoType);
+      letters.forEach(function (l) {
+        if (l.grow <= 0) return;
+        var a = l.rx, b = l.ry + l.spin, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), s = shapes[l.ch];
+        turnM.set([cb, sa * sb, -ca * sb, 0, ca, sa, sb, -sa * cb, ca * cb]);
+        gl.uniformMatrix3fv(u.uTurn, false, turnM);
+        gl.uniform3f(u.uPivot, s.wide / 2, l.hinge ? 0 : -.28, -DEPTH / 2);
+        gl.uniform4f(u.uAt, l.x, l.y, l.z * em, em);
+        gl.drawArrays(gl.TRIANGLES, s.first, s.count);
+      });
+    }
+    var turnM = new Float32Array(9);
+    function quad() { gl.bindVertexArray(null); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    function resolve(to) { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, scene.fb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, to.fb); gl.blitFramebuffer(0, 0, scene.w, scene.h, 0, 0, to.w, to.h, gl.COLOR_BUFFER_BIT, gl.NEAREST); }
+
+    function paint() {
+      if (!pieces || !fills.length || gl.isContextLost()) return;
+      var top = Math.max(0, Math.min(scrollY - OVER, docH - H));
+      cv.style.transform = 'translateY(' + top + 'px)';
+      win = [0, top, W, H];
+      eye = [W / 2 + lean.x * W * .16, scrollY + innerHeight * .5 + lean.y * innerHeight * .12, D];
+      if (!BEAT.length) beats.forEach(function (b, k) { BEAT.push(gl.getUniformLocation(P.cord.p, 'uBeat[' + k + ']')); });
+      aim(); pose(top);
+      var name = nameEnd > top && nameTop < top + H, u;
+      var f = 0, at = scrollY + innerHeight * .5; seams.forEach(function (y, k) { f += ease((at - y) / (innerHeight * .5) + .5); });
+      var z0 = raw(fills[Math.floor(Math.min(f, 6))]), z1 = raw(fills[Math.min(6, Math.floor(f) + 1)]); zoneHue = z0.map(function (c, k) { return Math.pow(c + (z1[k] - c) * (f % 1), 2.2); });
+
+      gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.depthMask(true); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, depthBuf); gl.viewport(0, 0, SUN, SUN); gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 3);
+      if (name) { drawType(1); drawBones(0, 1); }
+      gl.disable(gl.POLYGON_OFFSET_FILL);
+
+      gl.disable(gl.DEPTH_TEST);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, castA.fb); gl.viewport(0, 0, castA.w, castA.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+      drawBones(0, 2); if (name) drawType(2);
+      u = use('blur', 0); gl.uniform2f(u.uRes, castA.w, castA.h);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, castB.fb); bind(0, castA.tex, u.uCast); gl.uniform2f(u.uStep, 1 / castA.w, 0); quad();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, castA.fb); bind(0, castB.tex, u.uCast); gl.uniform2f(u.uStep, 0, 1 / castA.h); quad();
+      gl.enable(gl.DEPTH_TEST);
+
+      gl.enable(gl.CULL_FACE);
+      if (backs) {                                                                 // which way the far side of the glass faces, and how far off it is
+        gl.bindFramebuffer(gl.FRAMEBUFFER, backs.fb); gl.viewport(0, 0, backs.w, backs.h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.cullFace(NEAR); drawBones(1);
+      }
+
+      gl.bindFramebuffer(gl.FRAMEBUFFER, scene.fb); gl.viewport(0, 0, scene.w, scene.h); gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.cullFace(FAR); drawBones(2);
+      gl.disable(gl.CULL_FACE);
+      if (name) drawType(0);
+      drawCord();
+      u = use('sky', 0); gl.uniform3fv(u.uFill, flat(fills.map(raw))); gl.uniform1fv(u.uSeam, new Float32Array(seams));
+      gl.uniform1f(u.uTime, clock); gl.uniform1f(u.uAmp, phone ? 8 : 16); bind(0, castA.tex, u.uCast); quad();
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+      drawDust(false);
+      gl.enable(gl.CULL_FACE); gl.cullFace(NEAR); drawBones(3);
+      gl.disable(gl.BLEND); gl.depthMask(true);
+      resolve(still); bind(0, still.tex); gl.generateMipmap(gl.TEXTURE_2D);
+
+      gl.bindFramebuffer(gl.FRAMEBUFFER, scene.fb); gl.viewport(0, 0, scene.w, scene.h);
+      gl.clear(gl.DEPTH_BUFFER_BIT); gl.colorMask(false, false, false, false); gl.disable(gl.CULL_FACE); if (name) drawType(0); gl.colorMask(true, true, true, true);
+      gl.enable(gl.CULL_FACE); gl.cullFace(FAR); drawBones(0); gl.disable(gl.CULL_FACE);
+      gl.enable(gl.BLEND); gl.depthMask(false); drawDust(true); gl.disable(gl.BLEND); gl.depthMask(true);
+      resolve(sharp);
+
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); gl.disable(gl.DEPTH_TEST);
+      u = use('copy', 0); bind(0, sharp.tex, u.uCast); quad();
+    }
+    var NEAR = gl.BACK, FAR = gl.FRONT;
+
+    /* ------------------------------------------------ Time */
+    var last = 0, raf = 0, spent = 0, frames = 0, trial = 0, from = 0, was = 0, limit = 0, lastScroll = scrollY, paused = false, intro = scrollY > 300 ? 99 : 0;
+    try { paused = localStorage.getItem('motion') === 'paused'; } catch (e) {}
+    function running() { return !motionQ.matches && !paused && !document.hidden; }
+
+    // A machine that can't keep up gets a softer picture, and in the end a still one. But a browser
+    // saving battery holds every page to 30 frames a second, and a softer picture does nothing for
+    // that. So each step down is a trial: if it doesn't help, the sharp picture comes back.
+    function judge(ms) {
+      if (trial) {
+        if (ms < was * .85) trial = 0;
+        else if (trial === 1 && level < 3) { trial = 2; level++; layout(); }
+        else { trial = 0; limit = ms; level = from; layout(); }
+      } else if (ms > 22 && ms > limit * 1.2) {
+        if (level < 3) { from = level; was = ms; trial = 1; level++; layout(); }
+        else if (ms > 45) { paused = true; label(); }
+      }
+    }
+
+    var awake = performance.now() + 7000;                                          // left alone, it draws every other frame and saves the battery
+    function stir() { awake = performance.now() + 3500; }
+    function frame(now) {
+      raf = 0;
+      if (running() && now > awake && now - last < 30) { raf = requestAnimationFrame(frame); return; }
+      var gap = last ? now - last : 16, dt = Math.min(gap, 50) / 1000, go = running();
+      last = now;
+      if (go) {
+        time += dt; clock += dt; intro += dt; if (ready === 4) born += dt;
+        mouse.x += (mouse.cx - mouse.x) * .2; mouse.y += (mouse.cy + scrollY - mouse.y) * .2; mouse.on += (mouse.to - mouse.on) * .1;
+        var tx = mouse.to ? mouse.cx / innerWidth * 2 - 1 : Math.sin(time * .31) * .35, ty = mouse.to ? mouse.cy / innerHeight * 2 - 1 : Math.sin(time * .23) * .3;
+        lean.x += (tx - lean.x) * .045; lean.y += (ty - lean.y) * .045;
+        if (gap < 250 && born > 1.6 && now < awake) { spent += gap; if (++frames === (trial ? 20 : 45)) { judge(spent / frames); spent = frames = 0; } }
+      } else { intro = 99; born = 99; }
+      if (scrollY > 300) intro = 99;
+      step(dt, go);
+      lastScroll = scrollY;
+      paint();
+      if (running()) raf = requestAnimationFrame(frame);
+    }
+    var here = -1, runner = { x: 0, way: 1, left: 0, v: 13, spin: 0 };
+    function step(dt, go) {
+      letters.forEach(function (l, k) {
+        var t = (intro - .1 - k * .045) / .95, h = Math.min(dt, .033);
+        l.hinge = t < 1; l.grow = intro > 6 ? 1 : t;
+        if (t < 1) { l.rx = -1.75 * (1 - back(t)); l.ry = 0; l.z = 0; l.spin = 0; return; }
+        var dx = mouse.x - l.cx, dy = mouse.y - l.cy, f = go ? ease(1 - Math.hypot(dx, dy) / (em * 1.1)) * mouse.on : 0;
+        var gx = -dy / em * .75 * f + .02 * Math.sin(time * .7 + k * .6), gy = dx / em * .75 * f + .035 * Math.sin(time * .5 + k * .45), gz = -.16 * f;
+        if (!go) { l.rx = l.ry = l.z = l.spin = 0; return; }
+        l.vx += ((gx - l.rx) * 130 - l.vx * 13) * h; l.vy += ((gy - l.ry) * 130 - l.vy * 13) * h; l.vz += ((gz - l.z) * 130 - l.vz * 13) * h;
+        l.rx += l.vx * h; l.ry += l.vy * h; l.z += l.vz * h;
+        l.spin += (0 - l.spin) * Math.min(1, dt * 4.2);
+        if (Math.abs(l.spin) < .002) l.spin = 0;
+      });
+      var i, want = picked >= 0 ? 1 : 0;
+      if (picked >= 0) dyed = STOCK[picked];
+      dye += (want - dye) * (go ? Math.min(1, dt * 5) : 1);
+      var m = moves && picked >= 0 ? moves[picked] : null;                         // impulses climb for a higher open and fall for a lower one
+      heart.dir += ((m ? m > 0 ? -1 : 1 : 1) - heart.dir) * Math.min(1, dt * 4); heart.pace += ((m ? 1.2 + Math.min(Math.abs(m), 4) * .5 : .8) - heart.pace) * Math.min(1, dt * 3);
+      if (!go) { twist.fill(0); slide.fill(0); tip.fill(0); turnBy.fill(0); flash.fill(0); burst = 0; }
+      else {
+        // Bones are joined by springs, so a twist or a knock at one travels through the rest.
+        var kick = Math.max(-60, Math.min(60, scrollY - lastScroll)), h2 = dt / 3, n, f;
+        for (n = 0; n < 3; n++) {
+          for (i = 0; i < N; i++) {
+            var up = i ? i - 1 : 0, dn = i < N - 1 ? i + 1 : i, rest = Math.round(twist[i] / TAU) * TAU;
+            vtwist[i] += (260 * (twist[up] + twist[dn] - 2 * twist[i]) + 5 * (rest - twist[i]) - 2.1 * vtwist[i]) * h2;
+            vslide[i] += (420 * (slide[up] + slide[dn] - 2 * slide[i]) - 46 * slide[i] - 5 * vslide[i]) * h2;
+          }
+          if (held >= 0) { vtwist[held] += (900 * (grab - twist[held]) - 40 * vtwist[held]) * h2; }
+          for (i = 0; i < N; i++) { twist[i] += vtwist[i] * h2; slide[i] += vslide[i] * h2; }
+        }
+        for (i = 0; i < N; i++) { vtwist[i] += kick * .0042 * Math.sin(i * .7 + time); vslide[i] += kick * .0011 * Math.sin(i * 1.9); flash[i] *= Math.exp(-dt * 3.2); }
+        burst *= Math.exp(-dt * 2.6);
+        posed.forEach(function (p) {                                               // the nearest bones look round at the pointer
+          var dx = (mouse.x - p.c[0]) / U, dy = (mouse.y - p.c[1]) / U; f = ease(1 - Math.hypot(dx, dy) / 2.1) * mouse.on;
+          turnBy[p.i] += (dx * .75 * f - turnBy[p.i]) * Math.min(1, dt * 6); tip[p.i] += (dy * .42 * f - tip[p.i]) * Math.min(1, dt * 6);
+        });
+      }
+      // Arriving at a new section sends a light through the bones in view, the way you came.
+      var zone = 0; seams.forEach(function (y, k) { if (scrollY + innerHeight * .45 > y) zone = k + 1; });
+      if (zone !== here) { if (here >= 0 && go && posed.length) { runner.way = zone > here ? 1 : -1; runner.x = (runner.way > 0 ? posed[0].i : posed[posed.length - 1].i) - runner.way * 2; runner.left = posed.length + 5; runner.v = 13; runner.spin = 0; } here = zone; }
+      if (runner.left > 0) {
+        runner.x += runner.way * dt * runner.v; runner.left -= dt * runner.v;
+        var near = Math.round(runner.x); if (near >= 0 && near < N) { vtwist[near] += runner.spin * dt; vslide[near] -= runner.spin * dt * .12; }
+      }
+      beats.forEach(function (b) { b.x += dt * heart.dir * heart.pace * 2.6; if (b.x > N + 3) b.x -= 24; if (b.x < -3) b.x += 24; });
+      for (i = 0; i < N; i++) { var g = flash[i]; beats.forEach(function (b) { var d = (i - b.x) / .75; g += .55 * Math.exp(-d * d); }); if (runner.left > 0) { var r = (i - runner.x) / .9; g += 1.1 * Math.exp(-r * r); } glow[i] = Math.min(1.6, g) + (born < 8 ? Math.exp(-Math.pow((born - 1.1 - i * .09) / .22, 2)) : 0); }
+    }
+    function wake() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
+
+    function ink() {
+      night = doc.getAttribute('data-theme') === 'dark';
+      survey(); colors();
+      layout(); paint(); wake();
+    }
+    function relay() { layout(); match(); paint(); wake(); }
+    function cheer() {                                                             // someone liked the site: a light climbs from the tail and every bone jumps
+      if (!running()) return;
+      runner.x = N; runner.way = -1; runner.v = 11; runner.left = N + 4; runner.spin = 62; burst = 1; stir(); wake();
+    }
+    function label() { swapText(calm, paused ? 'Play the animation' : 'Pause the animation'); }
+    function toggle() {
+      paused = !paused;
+      if (!paused) level = Math.min(level, 2);
+      try { localStorage.setItem('motion', paused ? 'paused' : 'playing'); } catch (e) {}
+      label(); wake();
+    }
+
+    /* ------------------------------------------------ Hands on */
+    addEventListener('scroll', function () { match(); stir(); wake(); }, { passive: true });
     addEventListener('resize', relay);
     if ('ResizeObserver' in window) new ResizeObserver(relay).observe(main);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(relay);
     document.addEventListener('visibilitychange', wake);
     motionQ.addEventListener('change', wake);
     calm.addEventListener('click', toggle);
+    cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); doc.classList.remove('gl'); });
+    cv.addEventListener('webglcontextrestored', function () { BEAT.length = 0; setup(); doc.classList.add('gl'); relay(); });
 
     addEventListener('pointermove', function (e) {
       if (e.pointerType === 'touch') return;
+      stir();
       mouse.cx = e.clientX; mouse.cy = e.clientY;
       if (mouse.on < .02) { mouse.x = mouse.cx; mouse.y = mouse.cy + scrollY; }
       mouse.to = 1;
     }, { passive: true });
     doc.addEventListener('pointerleave', function () { mouse.to = 0; });
-    addEventListener('pointerdown', function (e) {
-      if (!running()) return;
-      var x = e.clientX, y = e.clientY + scrollY, best = 1e9, at = 0;
-      for (var i = 0; i < n; i++) { var d = Math.hypot(X[i] - x, Y[i] - y) - HALF[i]; if (d < best) { best = d; at = i; } }
-      if (best < 90) plucks.push({ s: at * STEP, t: time });
+    addEventListener('pointerdown', function (e) {                                 // knock a letter and it spins
+      stir();
+      if (!running() || e.target.closest('a,button,input,dialog,.grip,.form')) return;
+      var x = e.clientX, y = e.clientY + scrollY;
+      letters.forEach(function (l) { if (Math.abs(x - l.cx) < l.w / 2 && Math.abs(y - l.cy) < em * .42) l.spin -= TAU; });
     }, { passive: true });
+
+    [grip].concat(slots).forEach(function (area) {                                 // take hold of a bone and turn it, or knock it
+      if (!area) return;
+      var from = null;
+      area.addEventListener('pointerdown', function (e) {
+        if (!running() || e.button || !posed.length) return;
+        var y = e.clientY + scrollY, best = 1e9, hit = -1;
+        posed.forEach(function (p) { var d = Math.hypot(p.c[0] - e.clientX, p.c[1] - y); if (d < best) { best = d; hit = p.i; } });
+        if (best > U * 2.2) return;
+        from = { x: e.clientX, y: e.clientY, far: 0 }; held = hit; grab = twist[hit];
+        area.setPointerCapture(e.pointerId);
+      });
+      area.addEventListener('pointermove', function (e) {
+        if (!from) return;
+        var d = narrow ? -(e.clientY - from.y) * (e.pointerType === 'touch' ? 0 : 1) + (e.clientX - from.x) * (e.pointerType === 'touch' ? 1 : 0) : e.clientX - from.x;
+        grab += d / U * 1.25; from.far += Math.abs(e.clientX - from.x) + Math.abs(e.clientY - from.y); from.x = e.clientX; from.y = e.clientY;
+      });
+      function let_go() {
+        if (!from) return;
+        if (from.far < 6) for (var i = 0, h = held; i < N; i++) { var d = i - h, f = Math.exp(-Math.abs(d) * .55); vslide[i] += (d < 0 ? -1 : d > 0 ? 1 : 0) * f * 5.5; vtwist[i] += f * 15; flash[i] += 1.3 * Math.exp(-Math.abs(d) * .8); burst = 1; }
+        held = -1; from = null;
+      }
+      area.addEventListener('pointerup', let_go);
+      area.addEventListener('pointercancel', let_go);
+    });
 
     Array.prototype.forEach.call(document.querySelectorAll('.cells > div'), function (cell, i) {
       cell.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') { picked = i; wake(); } });
       cell.addEventListener('pointerleave', function () { picked = -1; wake(); });
     });
 
-    layout();
-    match();
-    ink();
-    if (paused) calm.textContent = 'Play the ribbons';
-    wake();
+    try { setup(); } catch (e) { gl = null; if (window.console) console.warn(e.message); return plain(); }
+    survey(); match(); ink();
+    if (paused) calm.textContent = 'Play the animation';
+    
 
     return {
       ink: ink,
       toggle: toggle,
-      measure: function (moves) {
-        tick.forEach(function (t, i) { if (typeof moves[t] === 'number') want[i] = 7 + 20 * Math.sqrt(Math.min(Math.abs(moves[t]) / 2.5, 1)); });
-        wake();
-      }
+      cheer: cheer,
+      measure: function (list) { moves = tick.map(function (t) { return typeof list[t] === 'number' ? list[t] : 0; }); wake(); }
     };
   })();
 
@@ -1556,7 +2149,7 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
   var theme = $('theme'), themeBtn = $('themeBtn');
   var choices = Array.prototype.slice.call(theme.querySelectorAll('[data-theme-to]'));
   var sysDark = matchMedia('(prefers-color-scheme: dark)');
-  function pref() { return doc.getAttribute('data-theme-pref') || 'auto'; }
+  function pref() { return doc.getAttribute('data-theme-pref') || 'dark'; }
   function resolve(p) { return p === 'auto' ? (sysDark.matches ? 'dark' : 'light') : p; }
   function labelSwitch() {
     var p = pref();
@@ -1569,7 +2162,7 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
       doc.setAttribute('data-theme', resolve(p));
       try { localStorage.setItem('theme-pref', p); } catch (e) {}
       labelSwitch();
-      ribbons.ink();
+      spine.ink();
     };
     if (resolve(p) === doc.getAttribute('data-theme') || motionQ.matches || !document.startViewTransition) { commit(); return; }
     var r = themeBtn.getBoundingClientRect();
@@ -1603,7 +2196,7 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
     });
   });
   sysDark.addEventListener('change', function () {
-    if (pref() === 'auto') { doc.setAttribute('data-theme', resolve('auto')); ribbons.ink(); }
+    if (pref() === 'auto') { doc.setAttribute('data-theme', resolve('auto')); spine.ink(); }
   });
 
   /* --------------------------------------------------------- Which section you're in */
@@ -1781,7 +2374,7 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
     live.classList.remove('loading');
     $('liveStatus').classList.remove('shimmer');
     swapText($('liveTitle'), title);
-    ribbons.measure(main);
+    spine.measure(main);
     $('liveStatus').textContent = status;
     live.querySelectorAll('dd').forEach(function (cell, i) {
       var t = cell.getAttribute('data-t');
@@ -1919,7 +2512,7 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
     var on = heart.getAttribute('aria-pressed') !== 'true';
     paintHeart(on);
     heart.classList.remove('beat');
-    if (on) { void heart.offsetWidth; heart.classList.add('beat'); }
+    if (on) { void heart.offsetWidth; heart.classList.add('beat'); spine.cheer(); }
     try { localStorage.setItem('liked', on ? 'yes' : 'no'); } catch (e) {}
   });
 
@@ -1927,6 +2520,19 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
   var plus = $('plus'), plusBtn = $('plusBtn');
   function openPlus(on) { plus.classList.toggle('open', on); plusBtn.setAttribute('aria-expanded', on); }
   plusBtn.addEventListener('click', function () { openPlus(!plus.classList.contains('open')); });
+  if ('IntersectionObserver' in window) {                                         // the same links are right there in these rows
+    var linkRows = new Set([plus]), watch = new IntersectionObserver(function (list) {
+      linkRows.delete(plus);
+      list.forEach(function (e) { if (e.isIntersecting) linkRows.add(e.target); else linkRows.delete(e.target); });
+      hush();
+    }), lastY = scrollY, reading = false;
+    var hush = function () { plus.classList.toggle('away', linkRows.size > 0 || reading || scrollY < innerHeight * .7); };
+    addEventListener('scroll', function () {                                        // on phones it steps aside while you read down, and returns when you scroll back up
+      var d = scrollY - lastY; if (Math.abs(d) < 12) return;
+      lastY = scrollY; if (reading !== d > 0 || scrollY < innerHeight) { reading = d > 0; hush(); }
+    }, { passive: true });
+    Array.prototype.forEach.call(document.querySelectorAll('.actions'), function (r) { watch.observe(r); });
+  }
   document.addEventListener('pointerdown', function (e) {
     if (!plus.contains(e.target)) openPlus(false);
     if (!theme.contains(e.target)) openTheme(false);
@@ -1996,7 +2602,7 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
       { g: 'This page', label: 'Use the light theme', run: function () { setTheme('light'); } },
       { g: 'This page', label: 'Use the dark theme', run: function () { setTheme('dark'); } },
       { g: 'This page', label: 'Match my system theme', run: function () { setTheme('auto'); } },
-      { g: 'This page', label: 'Pause or play the ribbons', run: function () { ribbons.toggle(); } },
+      { g: 'This page', label: 'Pause or play the animation', run: function () { spine.toggle(); } },
       { g: 'This page', label: navigator.share ? 'Share this page' : 'Copy link to this page', run: sharePage }
     );
     document.querySelectorAll('[data-item]').forEach(function (n) {
