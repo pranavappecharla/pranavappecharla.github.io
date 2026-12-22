@@ -255,7 +255,7 @@ a{color:inherit}
 .on > .tick,[aria-checked="true"] > .tick,.done .tick{stroke-dashoffset:0;transition:stroke-dashoffset .34s .08s var(--out)}
 html:not(.js) .tools{display:none}
 /* Short laptop screens: the name gives up some height so the buttons stay in view. */
-@media (min-width:1100px) and (max-height:860px){.gl .hero{padding-top:clamp(16px,9.6vh - 42px,80px)} .gl h1{font-size:min(13.2vw,22.5vh,232px)} .gl .hero-grid{margin-top:clamp(20px,4.2vh,44px)} .gl .hero .actions{margin-top:clamp(16px,2.9vh,30px)}}
+@media (min-width:1100px) and (max-height:940px){.gl .hero{padding-top:clamp(16px,9.6vh - 42px,80px)} .gl h1{font-size:min(13.2vw,22.5vh,232px)} .gl .hero-grid{margin-top:clamp(20px,4.2vh,44px)} .gl .hero .actions{margin-top:clamp(16px,2.9vh,30px)}}
 .pair{display:inline-flex;gap:22px}
 h3 a{display:inline-block}
 /* Matched to the web font's width, so nothing moves when it arrives. */
@@ -418,7 +418,7 @@ tbody th{font-weight:500}
 
 /* ============================================================ LIVE FORECAST */
 .live{margin-top:52px}
-html:not(.js) :is(.live,.planner-wrap,.plus,.theme,.heart,.calm,.copy-mail,#saveCard,.cover .txt){display:none}
+html:not(.js) :is(.live,.duel,.under,.planner-wrap,.plus,.theme,.heart,.calm,.copy-mail,#saveCard,.cover .txt){display:none}
 h4{font-weight:700;font-size:21px;line-height:1.3;letter-spacing:-.01em}
 .live p{color:var(--dim);font-size:16px;margin-top:3px}
 .spinekey{display:none}
@@ -442,6 +442,32 @@ h4{font-weight:700;font-size:21px;line-height:1.3;letter-spacing:-.01em}
 }
 .live.loading dd::before{opacity:1;filter:none;animation:shimmer 1.5s linear infinite;animation-delay:calc(var(--i)*50ms)}
 .live.failed .cells{display:none}
+
+/* ============================================================ BEAT GAPCAST */
+.duel{margin-top:72px;scroll-margin-top:84px}
+.duel h4{font-size:32px;font-variation-settings:'wdth' 92;line-height:1.15;letter-spacing:-.02em}
+.duel p{color:var(--dim)}
+.duel > p{max-width:41em;margin-top:10px}
+.ask{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:22px 40px;margin-top:30px}
+.duel .name{min-height:1em;color:var(--text);font-weight:800;font-variation-settings:'wdth' 84;font-size:clamp(50px,7.4vw,108px);line-height:1;letter-spacing:-.03em}
+.duel .when{margin-top:8px;font-size:18px}
+.pick{display:flex;gap:14px}
+.pick .btn{min-height:60px;min-width:128px;justify-content:center;font-size:20px}
+.pick .btn[hidden]{display:none}
+.duel .heard{min-height:3.2em;margin-top:18px;font-size:17px}
+.tape{display:grid;grid-template-columns:104px repeat(12,minmax(0,1fr));gap:0 8px;margin-top:10px;color:var(--faint);font-size:14.5px}
+.tape > div{display:grid;grid-template-columns:100%;grid-template-rows:132px 30px 30px 30px;justify-items:center;align-items:center}
+.tape > .key{justify-items:start;color:var(--text);font-weight:600;font-size:16px}
+.tape .lane{position:relative;width:100%;height:100%}
+.tape .lane::before{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:var(--line-strong)}
+.tape > div:not(:last-child) .lane::before{right:-8px}
+.tape .lane i{position:absolute;left:0;right:0;bottom:50%;height:calc(var(--h)*1px);width:min(100%,34px);margin:0 auto;background:var(--accent);border-radius:4px 4px 0 0;transform-origin:50% 100%;animation:rise .55s var(--pop) both}
+.tape .lane i.down{bottom:auto;top:50%;background:var(--like);border-radius:0 0 4px 4px;transform-origin:50% 0}
+@keyframes rise{from{transform:scaleY(0)}to{transform:none}}
+.tape svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.tape svg.yes{color:var(--accent)}
+.tape .now b{color:var(--text)}
+.tape b{font-weight:500}
 
 /* ============================================================ COURSEFLOW DEMO */
 .planner-wrap{margin-top:30px;perspective:1100px;max-width:none}
@@ -475,6 +501,36 @@ h4{font-weight:700;font-size:21px;line-height:1.3;letter-spacing:-.01em}
 .reset{color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:1px}
 .bits{position:fixed;inset:0;z-index:80;pointer-events:none;overflow:hidden}
 .bits i{position:absolute;width:9px;height:9px;border-radius:2px;will-change:transform}
+
+/* ============================================================ THE SPINE CROSSES THE PAGE
+   Two sentences share the window, and the spine wipes from one to the other as you scroll. The
+   canvas draws the words so the glass can bend them; the ones here stay for reading and search.
+   With reduced motion, or no WebGL, they're two plain lines. */
+.scene{margin:90px 0 0;font-weight:800;font-size:clamp(38px,6vw,84px);line-height:1;letter-spacing:-.035em}
+.scene p + p{margin-top:.55em}
+.scene p > span{display:block}
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none){
+  .gl #work{padding-bottom:0}
+  .gl .scene{height:420vh;margin:110px calc(50% - 50vw) 0}
+  .gl .hold{position:sticky;top:0;height:100vh;height:100svh}
+  .gl .scene p{position:absolute;left:20px;top:52%;margin:0;transform:translateY(-50%);color:transparent;white-space:nowrap;font-size:min(19.5vw,15vh)}
+  .gl .scene p + p{font-size:min(17vw,15vh)}
+  .gl .scene p span span{display:block}
+  @media (min-width:700px){.gl .scene p span span{display:inline} .gl .scene p{left:5vw;font-size:min(12.8vw,34vh)} .gl .scene p + p{font-size:min(9.6vw,34vh)}}
+  @media (min-width:1100px){
+    .gl .scene{margin-left:calc(-1*var(--side));margin-right:calc(-1*max(30vw,100vw - var(--side) - 1060px))}
+    .gl .scene p{left:var(--side);font-size:min((100vw - 2*var(--side))*.143,34vh)}
+    .gl .scene p + p{font-size:min((100vw - 2*var(--side))*.106,34vh)}
+  }
+}
+
+/* ============================================================ UNDER THE GLASS */
+.under{padding:56px 0 0;scroll-margin-top:84px}
+html:not(.gl) .under{display:none}
+.under .tell{max-width:22em;font-weight:700;font-variation-settings:'wdth' 90;font-size:clamp(27px,3.3vw,46px);line-height:1.14;letter-spacing:-.022em;text-wrap:pretty}
+.under .tell b{font-weight:inherit;color:var(--accent);font-variant-numeric:tabular-nums}
+.under .btn{margin-top:26px}
+.under .how{max-width:41em;margin-top:22px;color:var(--dim)}
 
 /* ============================================================ SKILLS + CREDENTIALS */
 .tags{display:flex;flex-wrap:wrap;gap:4px 0;font-size:18px;line-height:1.6}
@@ -522,8 +578,6 @@ html:not(.js) .deck{height:calc(104px + 9*42px)} html:not(.js) .deck li{transfor
 @keyframes foil{from{background-position:120% 0}to{background-position:-20% 0}}
 
 /* ============================================================ ABOUT + CONTACT */
-blockquote{font-weight:700;font-variation-settings:'wdth' 90;font-size:30px;line-height:1.22;letter-spacing:-.02em;text-wrap:balance}
-.body blockquote + p{margin-top:20px}
 .tongues{display:flex;padding:14px 0 10px 3px}
 .tongues button{
   width:50px;height:50px;margin-left:-11px;border-radius:50%;display:grid;place-items:center;position:relative;
@@ -691,7 +745,15 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
   .axis{margin-left:78px}
   #skills .row{padding:14px 0;gap:0}
   .certs li{grid-template-columns:1fr;gap:0}
-  blockquote{font-size:25px}
+  .duel{margin-top:56px}
+  .duel h4{font-size:27px}
+  .pick{width:100%}
+  .pick .btn{flex:1}
+  .tape{grid-template-columns:92px repeat(12,minmax(0,1fr));gap:0 4px;font-size:13px}
+  .tape > div{grid-template-rows:112px 56px 28px 28px}
+  .tape > div:not(.key) b{writing-mode:vertical-rl;transform:rotate(180deg)}
+  .tape > div:not(:last-child) .lane::before{right:-4px}
+  .tape svg{width:16px;height:16px}
   dialog.pal{padding:12px 12px 0}
 }
 
@@ -710,7 +772,7 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
   @page{margin:14mm}
   :root,[data-theme="dark"]{--bg:#fff;--surface:#fff;--text:#000;--dim:#222;--faint:#444;--line:#ccc;--line-strong:#888;--accent:#0A766B;color-scheme:light}
   [data-zone]{--bg:#fff!important;--surface:#fff!important;--text:#000!important;--dim:#222!important;--faint:#444!important;--accent:#0A766B!important}
-  .stage,.form,.grip,.calm,.bar,.skip,.hash,.toast,.pal,.actions,.chart details,blockquote,.live,.planner-wrap,.plus,.heart,.tongues,.row .said{display:none!important}
+  .stage,.form,.grip,.calm,.bar,.skip,.hash,.toast,.pal,.actions,.chart details,blockquote,.live,.duel,.under,.planner-wrap,.plus,.heart,.tongues,.row .said{display:none!important}
   .deck{height:auto!important} .deck li,.cover{position:static;height:auto;transform:none!important;border:0;background:none;color:#000;padding:0}
   html,body,main [data-zone]{background:#fff!important}
   body{font-size:10.5pt;line-height:1.4}
@@ -887,6 +949,22 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
       </dl>
       <p class="spinekey">The glass spine beside this page carries the forecasts. Point at a stock and its light runs up the cord for a higher open or down for a lower one, and faster for a bigger move.</p>
     </div>
+
+    <!-- The answers are Gapcast's own published weekends: its Sunday forecast, and how each stock then opened. -->
+    <div class="duel" id="duel" data-item="Beat Gapcast" data-more="Game" role="group" aria-labelledby="duelTitle">
+      <h4 id="duelTitle">Can you call a Monday better than Gapcast?</h4>
+      <p>Here’s one past weekend and twelve stocks. Say which way each one opened, and see how Gapcast’s Sunday night forecast did on the same call. Stocks often move together, so the early answers are a clue.</p>
+      <div class="ask">
+        <div><p class="name"><span id="duelName">Nvidia</span></p><p class="when"><span id="duelWhen">Did it open higher or lower than Friday’s close?</span></p></div>
+        <div class="pick">
+          <button class="btn" type="button" id="duelUp">Higher</button>
+          <button class="btn" type="button" id="duelDown">Lower</button>
+          <button class="btn pri" type="button" id="duelAgain" hidden>Play another weekend</button>
+        </div>
+      </div>
+      <p class="heard" role="status"><span id="duelSay">The first call is yours.</span></p>
+      <div class="tape" id="tape" aria-hidden="true"></div>
+    </div>
   </article>
 
   <!-- Links to the GitHub profile on purpose. Point it at the CourseFlow repo or its
@@ -931,6 +1009,11 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
       <p>A survey of methods for catching citations that language models make up. I’ve reviewed dozens of papers and benchmarks, contrasting how detectors score on benchmarks with how they hold up in practice. Planned as an arXiv preprint (cs.CL).</p>
     </div>
   </article>
+
+  <blockquote class="scene" id="scene"><div class="hold">
+    <p><span><span>AI</span> <span>expands</span></span> <span><span>what’s</span> <span>possible.</span></span></p>
+    <p><span><span>Judgment</span> <span>determines</span></span> <span><span>what’s</span> <span>valuable.</span></span></p>
+  </div></blockquote>
 </section>
 
 <!-- ============================================================ EXPERIENCE -->
@@ -975,6 +1058,13 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
   <div class="row"><h3 class="meta">Concepts</h3><ul class="tags"><li>Object-oriented programming</li><li>Debugging</li><li>Version control</li><li>Requirements and problem decomposition</li></ul></div>
   <div class="row"><h3 class="meta">Tools</h3><ul class="tags"><li>Git</li><li>GitHub</li><li>GitHub Pages</li><li>Unix/Linux command line</li><li>Windows</li><li>AWS</li><li>Claude Code</li></ul></div>
   <div class="row"><h3 class="meta">Learning now</h3><ul class="tags"><li>C++</li><li>Unit testing</li><li>Cloud (AWS Cloud Practitioner)</li><li>Linux systems</li></ul></div>
+
+  <!-- The numbers are measured on the visitor's own device. -->
+  <div class="under" id="under" data-item="X-ray the spine" data-more="How it’s drawn">
+    <p class="tell" id="tell">Your browser sculpted the glass spine from equations, with no libraries and no 3D files.</p>
+    <p class="how">Every vertebra starts as a formula for the distance to its surface. A background thread turns that into a mesh, and the graphics card bends the light through it, including the light from my name at the top of the page.</p>
+    <button class="btn" type="button" id="xray"><span class="txt">Turn on the X-ray</span></button>
+  </div>
 </section>
 
 <!-- ============================================================ EDUCATION + CERTIFICATES -->
@@ -1049,7 +1139,6 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
       <span class="said" id="said" aria-hidden="true">I speak four, with a fifth underway</span>
     </div>
     <div class="body">
-      <blockquote>AI expands what’s possible. Judgment determines what’s valuable.</blockquote>
       <p>I’m fluent in English and a native Telugu speaker. I also speak professional Hindi and A2 German, and I’m learning Japanese.</p>
       <p>Outside class I follow the markets and manage my own portfolio of stocks, ETFs, mutual funds and crypto.</p>
       <p>This winter I’m in a four-week remote cloud computing program with YuvaIntern and studying for two certification exams in January.</p>
@@ -1240,7 +1329,7 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
      sections keep their colors and the name is ordinary text.
      --------------------------------------------------------- */
   var spine = (function () {
-    var OVER = 120, TAU = Math.PI * 2;
+    var OVER = 120, TAU = Math.PI * 2, scn = $('scene'), hold = scn.firstElementChild;
     var stage = $('stage'), cv = $('sky'), main = $('main'), h1 = document.querySelector('h1'), bar = $('bar'), plusBox = $('plus'), calm = $('calm'), grip = $('grip');
     var zones = Array.prototype.slice.call(document.querySelectorAll('.hero,.sec'));
     var slots = Array.prototype.slice.call(document.querySelectorAll('.form'));
@@ -1283,7 +1372,7 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
       addEventListener('scroll', match, { passive: true });
       addEventListener('resize', relay);
       if ('ResizeObserver' in window) new ResizeObserver(relay).observe(main);
-      return { ink: colors, toggle: function () {}, cheer: function () {}, measure: function () {}};
+      return { ink: colors, toggle: function () {}, cheer: function () {}, measure: function () {}, call: function () {}, xray: function () {}, made: function () {} };
     }
 
     /* ------------------------------------------------ Shaders */
@@ -1358,11 +1447,14 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
 
     var BONE_F = TOP + FINISH + [
       'uniform vec3 uEye;uniform vec4 uWin;uniform float uNight;', ROOM,
-      'in float vFade;centroid in vec3 vP,vN,vL;uniform int uPass;uniform int uKind;uniform float uUnit,uGlow,uTime,uDim,uFine,uLone;uniform vec2 uRes;uniform sampler2D uScene,uBack;uniform vec3 uCoreA,uCoreB;out vec4 o;',
+      'in float vFade;centroid in vec3 vP,vN,vL;uniform int uPass;uniform int uKind;uniform float uUnit,uGlow,uTime,uDim,uFine,uLone,uScan,uWire;uniform vec2 uRes;uniform sampler2D uScene,uBack;uniform vec3 uCoreA,uCoreB;out vec4 o;',
       'vec2 spot(vec3 p){float w=(uEye.z-p.z)/uEye.z;vec2 s=(uEye.xy*w+p.xy-uEye.xy)/w;return vec2((s.x-uWin.x)/uWin.z,1.-(s.y-uWin.y)/uWin.w);}',
       'vec3 seen(vec3 p){vec2 q=spot(p);float l=log2(max(1.,length(fwidth(q)*uRes)*.8));return pow(textureLod(uScene,clamp(q,vec2(.002),vec2(.998)),clamp(l,.4,5.)).rgb,vec3(2.2));}',
       'void main(){if(uPass==1)return;if(uPass==2){o=vec4(clamp(vFade,0.,1.)*.66*(1.-.85*mix(uCoreA,uCoreB,.5+vL.y)),1.);return;}',              // glass throws a colored shadow
-      'vec3 V=normalize(uEye-vP),N=normalize(vN);',
+      'vec3 V=normalize(uEye-vP),N=normalize(vN);float sy=uWin.y+(1.-spot(vP).y)*uWin.w;if(uKind<4?sy<uScan:sy>uScan)discard;',
+      // X-ray: every wall it passes through adds up, brightest edge on, with the mesh itself drawn over the top
+      'if(uKind==4){float e=exp((sy-uScan)/(uUnit*.10)),a=uWire>.5?.13+.6*e:.045+.42*pow(1.-abs(dot(N,V)),2.4)+.22*e;a*=1.+uGlow*.8;',
+      'o=vec4(mix(vec3(.05,.13,.30),vec3(.62,.86,1.),uNight)*a,a*mix(1.,.3,uNight));return;}',
       'if(uKind==1){o=vec4(N,vP.z);return;}',                                                // what the far side looks like, for the way out
       // the colored heart inside each block
       'if(uKind==2){float nv=clamp(dot(N,V),0.,1.);vec3 m=molten(vL,4.2);float k=clamp(.5+vL.y*.9+m.x*.16+m.y*.12,0.,1.);vec3 b=mix(uCoreA,uCoreB,k);',
@@ -1425,9 +1517,12 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
 
     var FULL_V = '#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,.99999,1.);}';
     var SKY_F = TOP + [
-      'uniform vec4 uWin;uniform vec2 uRes;uniform vec3 uFill[7];uniform float uSeam[6];uniform float uTime,uNight,uAmp;uniform sampler2D uCast;out vec4 o;',
+      'uniform vec4 uWin;uniform vec2 uRes;uniform vec3 uFill[7];uniform float uSeam[6];uniform float uTime,uNight,uAmp;uniform sampler2D uCast,uWords;uniform vec4 uLine,uShow;uniform vec3 uInk;uniform vec2 uBox;out vec4 o;',
       'void main(){vec2 q=gl_FragCoord.xy/uRes;vec2 p=vec2(q.x*uWin.z,uWin.y+(1.-q.y)*uWin.w);vec3 c=uFill[0];',
       'for(int k=0;k<6;k++){float y=uSeam[k]+sin(p.x*.0052+float(k)*2.-uTime*.5)*uAmp+sin(p.x*.013+uTime*.7)*uAmp*.3;c=mix(c,uFill[k+1],smoothstep(-.6,.6,p.y-y));}',
+      // the two sentences: one either side of the spine, their letters shoved aside as it passes
+      'if(uShow.w>0.){float d=dot(p-uLine.xy,uLine.zw);vec2 g=p-uLine.zw*sign(d)*uShow.z*exp(-abs(d)/uShow.w),w=vec2(g.x/uWin.z,(g.y-uBox.x)/uBox.y);',
+      'if(w==clamp(w,0.,1.)){vec2 t=texture(uWords,w).rg;float k=d<0.?uShow.x:uShow.y;c=mix(c,uInk,k<.5?0.:k<1.5?t.r:t.g);}}',
       'vec3 s=texture(uCast,q).rgb;c=mix(c,c*c*mix(.62,.2,uNight),s*mix(.62,.8,uNight));o=vec4(c,1.);}'].join('\n');
     var BLUR_F = TOP + 'uniform sampler2D uCast;uniform vec2 uStep;uniform vec2 uRes;out vec4 o;' + [
       'void main(){vec2 q=gl_FragCoord.xy/uRes;vec3 s=vec3(0.);float t=0.;for(int i=-8;i<=8;i++){float w=exp(-float(i*i)/26.);s+=w*texture(uCast,q+uStep*float(i)).rgb;t+=w;}o=vec4(s/t,1.);}'].join('\n');
@@ -1620,11 +1715,12 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
       gl.bindVertexArray(null);
       return m;
     }
-    var molds = {};                                                                // sculpted once, kept in case the GPU needs them again
-    function cast(r) { molds[r.kind] = r; bones[r.kind] = { shell: mesh(r.shell.v, r.shell.i), core: r.core && mesh(r.core.v, r.core.i) }; ready = Object.keys(bones).length; if (ready === 4) { born = 0; if (pieces) { paint(); wake(); } } }
+    var began = 0, took = 0, molds = {};                                                                // sculpted once, kept in case the GPU needs them again
+    function cast(r) { molds[r.kind] = r; bones[r.kind] = { shell: mesh(r.shell.v, r.shell.i), core: r.core && mesh(r.core.v, r.core.i) }; ready = Object.keys(bones).length; if (ready === 4) { took = took || performance.now() - began; born = 0; if (pieces) { paint(); wake(); } } }
     function carve() {
       var kinds = ['chest', 'neck', 'waist', 'base'], step = Math.min(innerWidth, innerHeight) < 600 ? .04 : .035;
       if (Object.keys(molds).length === 4) return kinds.forEach(function (k) { cast(molds[k]); });
+      began = performance.now();
       try {
         var url = URL.createObjectURL(new Blob(['var sculpt=' + sculpt + ';onmessage=function(e){var r=sculpt(e.data[0],e.data[1]),t=[r.shell.v.buffer,r.shell.i.buffer];if(r.core)t.push(r.core.v.buffer,r.core.i.buffer);postMessage(r,t);};'], { type: 'text/javascript' }));
         kinds.forEach(function (k) { var w = new Worker(url); w.onmessage = function (e) { cast(e.data); w.terminate(); }; w.onerror = function () { w.terminate(); cast(sculpt(k, .05)); }; w.postMessage([k, step]); });
@@ -1654,7 +1750,7 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depthTex, 0);
       gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      scene = still = sharp = backs = castA = castB = null; bones = {}; ready = 0; pieces = false;
+      scene = still = sharp = backs = castA = castB = words2 = null; bones = {}; ready = 0; pieces = false;
       carve();
     }
 
@@ -1713,7 +1809,47 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       }
       cv.style.width = W + 'px'; cv.style.height = H + 'px';
+      typeset();
       pieces = true;
+    }
+
+    /* ------------------------------------------------ The spine crosses the page, wiping from one sentence to the next */
+    var set = null, words2 = null, act = { p: -1, e: 0, k: 1, z: 0, tilt: 0, yaw: 0, line: [0, 0, 1, 0], show: [0, 1, 0, 1], run: null };
+    function typeset() {                                                           // both sentences in one picture: the first in red, the second in green
+      set = null;
+      if (getComputedStyle(hold).position !== 'sticky') return;
+      var r = scn.getBoundingClientRect(), box = hold.getBoundingClientRect(), c = document.createElement('canvas'), x = c.getContext('2d'), k = Math.min(dpr, 4096 / W);
+      set = { top: r.top + scrollY, h: box.height, run: r.height - box.height };
+      c.width = Math.round(W * k); c.height = Math.round(box.height * k);
+      x.fillRect(0, 0, c.width, c.height); x.scale(k, k); x.globalCompositeOperation = 'lighter';
+      Array.prototype.forEach.call(hold.children, function (p, n) {
+        var cs = getComputedStyle(p);
+        x.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; x.letterSpacing = cs.letterSpacing; x.fillStyle = n ? '#0f0' : '#f00';
+        var m = x.measureText('H'), up = m.fontBoundingBoxAscent, down = m.fontBoundingBoxDescent;
+        Array.prototype.forEach.call(p.querySelectorAll('span span'), function (w) { var b = w.getBoundingClientRect(); x.fillText(w.textContent, b.left, b.top - box.top + (b.height + up - down) / 2); });
+      });
+      if (!words2) words2 = texture(1, 1, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR);
+      gl.bindTexture(gl.TEXTURE_2D, words2); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    }
+    function mix(a, b, t) { return a + (b - a) * t; }
+    function sweep() {                                                             // out to one side, back across to the other, then home
+      act.e = act.yaw = act.tilt = act.z = 0; act.k = 1; act.run = null;
+      if (!set) return;
+      var p = act.p, ih = innerHeight, mid = scrollY + ih / 2, a = ease((p + .17) / .47), b = ease((p - .44) / .34), c = narrow ? 0 : ease((p - .8) / .18);
+      var swing = Math.sin(Math.PI * a) - Math.sin(Math.PI * b) + .5 * Math.sin(Math.PI * c), n = narrow ? .3 : .55, at;
+      act.e = narrow ? +(a > 0 && b < 1) : a * (1 - c); act.k = 1 + n * act.e; act.z = D * (1 - 1 / act.k); act.tilt = (narrow ? .16 : .46) * swing;
+      var far = U * act.k, cos = Math.cos(act.tilt), sin = Math.sin(act.tilt);
+      if (narrow) {
+        at = mix(mix(ih + far * 1.7, -far * 1.7, a), ih + far * 1.7, b);
+        act.x = W / 2; act.y = eye[1] + (scrollY + at - eye[1]) / act.k; act.yaw = at / far;
+        if (act.e) act.run = { y: act.y, h: 400, at: 11, live: true };
+        act.line = [W / 2, scrollY + at, -sin, cos];
+      } else {
+        at = mix(mix(mix(midX, -far * 1.1, a), W + far * 1.2, b), midX, c);
+        act.x = eye[0] + (at - eye[0]) / act.k; act.y = eye[1] + (mid - eye[1]) / act.k; act.yaw = (at - midX) / far * .9;
+        act.line = [at, mid, cos, sin];
+      }
+      act.show = [p < .4 ? 0 : 2, p < .79 ? 1 : 2, far * .3 * Math.min(1, Math.abs(swing)), far * .8];
     }
 
     /* ------------------------------------------------ How every bone stands, this instant */
@@ -1735,12 +1871,16 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
         o[0] = W / 2 + x; o[1] = r.y + U * .16 * Math.sin(b2 * 4 + r.at); o[2] = -U * .35 + U * .3 * Math.cos(b2 * 5 + r.at);
         o[3] = 1; o[4] = U * .16 * 4 / W * Math.cos(b2 * 4 + r.at); o[5] = -U * .3 * 5 / W * Math.sin(b2 * 5 + r.at);
       }
+      if (act.e && (!narrow || o.run.live)) {
+        var dx = o[0] - (narrow ? act.x : midX), dy = o[1] - (narrow ? act.y : scrollY + innerHeight / 2), cos = Math.cos(act.tilt), sin = Math.sin(act.tilt), vx = o[3], vy = o[4];
+        o[0] = act.x + dx * cos - dy * sin; o[1] = act.y + dx * sin + dy * cos; o[2] += act.z; o[3] = vx * cos - vy * sin; o[4] = vx * sin + vy * cos;
+      }
       return o;
     }
     var posed = [], o6 = [0, 0, 0, 0, 0, 0];
     function pose(top) {
       posed.length = 0;
-      (narrow ? runs : [null]).forEach(function (run, r) {
+      (narrow ? runs.concat(act.run || []) : [null]).forEach(function (run, r) {
         if (run && (run.y + run.h < top - 60 || run.y - run.h > top + H + 60)) return;
         o6.run = run;
         for (var i = 0; i < N; i++) {
@@ -1750,7 +1890,7 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
           if (s <= 0) continue;
           // y of the bone runs along the line; yaw is everything that turns it on the cord
           var l = Math.hypot(o[3], o[4], o[5]), yx = o[3] / l, yy = o[4] / l, yz = o[5] / l;
-          var yaw = (narrow ? 4.7 : 5.25) + i * .15 + (narrow ? (run.y - scrollY) * .0016 : 3.5 * Math.min(1, scrollY / Math.max(1, docH - innerHeight))) + twist[i] + turnBy[i] + .16 * Math.sin(time * .33 + i * .22) + (1 - g) * 3.4;
+          var yaw = (narrow ? 4.7 : 5.25) + i * .15 + (narrow ? (run.y - scrollY) * .0016 : 3.5 * Math.min(1, scrollY / Math.max(1, docH - innerHeight))) + twist[i] + turnBy[i] + (!run || run.live ? act.yaw : 0) + .16 * Math.sin(time * .33 + i * .22) + (1 - g) * 3.4;
           var zx = narrow ? 0 : 0, rx, ry, rz, q;
           // a frame around that direction: z leans at the viewer, x completes it
           zx = -yx * yz; var zy = -yy * yz, zz = 1 - yz * yz; q = Math.hypot(zx, zy, zz); zx /= q; zy /= q; zz /= q;
@@ -1759,7 +1899,7 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
           var Xx = rx * c - zx * n, Xy = ry * c - zy * n, Xz = rz * c - zz * n, Zx = rx * n + zx * c, Zy = ry * n + zy * c, Zz = rz * n + zz * c;
           var Yx = yx * tc + Zx * tn, Yy = yy * tc + Zy * tn, Yz = yz * tc + Zz * tn; Zx = Zx * tc - yx * tn; Zy = Zy * tc - yy * tn; Zz = Zz * tc - yz * tn;
           var p = { i: i, kind: BACK[i], m: new Float32Array([Xx * s, Xy * s, Xz * s, Yx * s, Yy * s, Yz * s, Zx * s, Zy * s, Zz * s]), s: s,
-            c: [o[0] + (1 - g) * U * (i % 2 ? 2.6 : narrow ? -2.6 : -.5), o[1] + (1 - g) * U * .6, o[2] + (1 - g) * 620], wall: -U * 1.15, fade: narrow ? run.y + run.h * .62 : 1e7 };
+            c: [o[0] + (1 - g) * U * (i % 2 ? 2.6 : narrow ? -2.6 : -.5), o[1] + (1 - g) * U * .6, o[2] + (1 - g) * 620], wall: -U * 1.15 + (!run || run.live ? act.z : 0), fade: narrow ? run.y + run.h * .62 : 1e7 };
           posed.push(p);
         }
       });
@@ -1796,23 +1936,25 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
       if (u.uDepth) bind(1, pass === 1 ? null : depthTex, u.uDepth);
       return u;
     }
-    function drawBones(kind, pass) {                                               // kind: 0 the front of the glass, 1 its back as data, 2 cores, 3 its back as light
-      if (ready < 4 || !posed.length) return;
+    var ray = false, scan = 0;                                                     // the X-ray: wanted or not, and how far down the window it has got
+    function drawBones(kind, pass) {                                               // kind: 0 the front of the glass, 1 its back as data, 2 cores, 3 its back as light, 4 X-ray, 5 X-ray of the cores, 6 the mesh
+      if (ready < 4 || !posed.length || !pass && (kind > 3 ? !scan : scan === 1)) return;
       var u = use('bone', pass || 0);
-      gl.uniform1i(u.uKind, kind); gl.uniform1f(u.uUnit, U); gl.uniform1f(u.uTime, time);
+      gl.uniform1i(u.uKind, Math.min(kind, 4)); gl.uniform1f(u.uWire, kind === 6 ? 1 : 0); gl.uniform1f(u.uUnit, U * act.k);
+      gl.uniform1f(u.uScan, scan ? scan === 1 ? 1e7 : scrollY - 60 + (innerHeight + 120) * ease(scan) : -1e7); gl.uniform1f(u.uTime, time);
       gl.uniform3fv(u.uZone, zoneHue);
       gl.uniform4f(u.uSpin, Math.cos(lean.x * .42), Math.sin(lean.x * .42), Math.cos(lean.y * .3), Math.sin(lean.y * .3));
       if (kind === 1 && backs) gl.uniform2f(u.uRes, backs.w, backs.h);
       bind(0, kind === 0 ? still.tex : null, u.uScene); bind(2, kind === 0 && backs ? backs.tex : null, u.uBack);
       posed.forEach(function (p) {
-        var b = bones[p.kind], m = kind === 2 ? b.core : b.shell;
+        var b = bones[p.kind], m = kind === 2 || kind === 5 ? b.core : b.shell;
         if (!m) return;
         var t = tone(p.i);
         gl.uniformMatrix3fv(u.uM, false, p.m); gl.uniform3fv(u.uC, p.c);
         gl.uniform3fv(u.uCoreA, t[0]); gl.uniform3fv(u.uCoreB, t[1]);
         gl.uniform1f(u.uGlow, glow[p.i]); gl.uniform1f(u.uLone, p.i === N - 1 ? 1 : 0); gl.uniform1f(u.uDim, 1);
         gl.uniform1f(u.uWall, p.wall); gl.uniform1f(u.uFade, p.fade);
-        gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0);
+        gl.bindVertexArray(m.vao); gl.drawElements(kind === 6 ? gl.LINES : gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0);
       });
     }
     var path = new Float32Array(RINGS * 4);
@@ -1821,7 +1963,7 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
       var u = use('cord', 0), t = tone(N / 2);
       gl.uniform1f(u.uThick, U * .052 * ease((born - .2) / .8));
       beats.forEach(function (b, k) { gl.uniform4f(BEAT[k], b.x, .62, 1, 0); });
-      (narrow ? runs : [null]).forEach(function (run) {
+      (narrow ? runs.concat(act.run || []) : [null]).forEach(function (run) {
         if (run && (run.y + run.h < win[1] || run.y - run.h > win[1] + H)) return;
         o6.run = run;
         var a, z, go = run ? (run.y - scrollY - innerHeight * .5) / innerHeight : 0;
@@ -1839,8 +1981,8 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
     function drawDust(front) {
       if (level > 2) return;
       var u = use('dust', 0), mid = place((travel() + innerHeight / 2) / U), t = tone(narrow ? 6 : mid), n = phone ? 2200 : narrow ? 4200 : level ? 9000 : 24000;
-      gl.uniform1f(u.uTime, time); gl.uniform1f(u.uUnit, U); gl.uniform1f(u.uPx, dpr); gl.uniform1f(u.uEdge, edge); gl.uniform1f(u.uTravel, narrow ? scrollY : travel());
-      gl.uniform1f(u.uFront, front ? 1 : 0); gl.uniform1f(u.uBurst, burst); gl.uniform3f(u.uBox, midX, narrow ? 0 : win[1], H); gl.uniform1i(u.uMode, narrow ? 1 : 0);
+      gl.uniform1f(u.uTime, time); gl.uniform1f(u.uUnit, U); gl.uniform1f(u.uPx, dpr); gl.uniform1f(u.uEdge, narrow ? edge : mix(edge, -400, act.e)); gl.uniform1f(u.uTravel, narrow ? scrollY : travel());
+      gl.uniform1f(u.uFront, front ? 1 : 0); gl.uniform1f(u.uBurst, burst); gl.uniform3f(u.uBox, act.e && !narrow ? act.x : midX, narrow ? 0 : win[1], H); gl.uniform1i(u.uMode, narrow ? 1 : 0);
       gl.uniform3f(u.uMouse, mouse.x, mouse.y, mouse.on); gl.uniform3fv(u.uCoreA, t[0]); gl.uniform3fv(u.uCoreB, t[1]);
       if (narrow && u.uSlots) { var s = new Float32Array(28); runs.forEach(function (r, k) { if (k < 7) { s[k * 4] = r.y; s[k * 4 + 1] = r.h; } }); gl.uniform4fv(u.uSlots, s); }
       gl.bindVertexArray(null); gl.drawArrays(gl.POINTS, 0, n);
@@ -1872,7 +2014,7 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
       win = [0, top, W, H];
       eye = [W / 2 + lean.x * W * .16, scrollY + innerHeight * .5 + lean.y * innerHeight * .12, D];
       if (!BEAT.length) beats.forEach(function (b, k) { BEAT.push(gl.getUniformLocation(P.cord.p, 'uBeat[' + k + ']')); });
-      aim(); pose(top);
+      aim(); sweep(); pose(top);
       var name = nameEnd > top && nameTop < top + H, u;
       var f = 0, at = scrollY + innerHeight * .5; seams.forEach(function (y, k) { f += ease((at - y) / (innerHeight * .5) + .5); });
       var z0 = raw(fills[Math.floor(Math.min(f, 6))]), z1 = raw(fills[Math.min(6, Math.floor(f) + 1)]); zoneHue = z0.map(function (c, k) { return Math.pow(c + (z1[k] - c) * (f % 1), 2.2); });
@@ -1903,7 +2045,12 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
       if (name) drawType(0);
       drawCord();
       u = use('sky', 0); gl.uniform3fv(u.uFill, flat(fills.map(raw))); gl.uniform1fv(u.uSeam, new Float32Array(seams));
-      gl.uniform1f(u.uTime, clock); gl.uniform1f(u.uAmp, phone ? 8 : 16); bind(0, castA.tex, u.uCast); quad();
+      gl.uniform1f(u.uTime, clock); gl.uniform1f(u.uAmp, phone ? 8 : 16); bind(0, castA.tex, u.uCast); bind(3, words2, u.uWords);
+      if (set && set.top < top + H && set.top + set.run + set.h > top) {
+        gl.uniform4fv(u.uLine, act.line); gl.uniform4fv(u.uShow, act.show); gl.uniform3fv(u.uInk, raw(night ? '#F4F6FB' : '#0E1B20'));
+        gl.uniform2f(u.uBox, Math.max(set.top, Math.min(set.top + set.run, scrollY)), set.h);
+      } else gl.uniform4f(u.uShow, 0, 0, 0, 0);
+      quad();
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
       drawDust(false);
       gl.enable(gl.CULL_FACE); gl.cullFace(NEAR); drawBones(3);
@@ -1913,7 +2060,9 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
       gl.bindFramebuffer(gl.FRAMEBUFFER, scene.fb); gl.viewport(0, 0, scene.w, scene.h);
       gl.clear(gl.DEPTH_BUFFER_BIT); gl.colorMask(false, false, false, false); gl.disable(gl.CULL_FACE); if (name) drawType(0); gl.colorMask(true, true, true, true);
       gl.enable(gl.CULL_FACE); gl.cullFace(FAR); drawBones(0); gl.disable(gl.CULL_FACE);
-      gl.enable(gl.BLEND); gl.depthMask(false); drawDust(true); gl.disable(gl.BLEND); gl.depthMask(true);
+      gl.enable(gl.BLEND); gl.depthMask(false);
+      if (scan) { gl.disable(gl.DEPTH_TEST); drawBones(4); drawBones(5); drawBones(6); gl.enable(gl.DEPTH_TEST); }
+      drawDust(true); gl.disable(gl.BLEND); gl.depthMask(true);
       resolve(sharp);
 
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); gl.disable(gl.DEPTH_TEST);
@@ -1960,7 +2109,7 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
       paint();
       if (running()) raf = requestAnimationFrame(frame);
     }
-    var here = -1, runner = { x: 0, way: 1, left: 0, v: 13, spin: 0 };
+    var calling, here = -1, runner = { x: 0, way: 1, left: 0, v: 13, spin: 0 };
     function step(dt, go) {
       letters.forEach(function (l, k) {
         var t = (intro - .1 - k * .045) / .95, h = Math.min(dt, .033);
@@ -1974,6 +2123,8 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
         l.spin += (0 - l.spin) * Math.min(1, dt * 4.2);
         if (Math.abs(l.spin) < .002) l.spin = 0;
       });
+      if (set) { var due = (scrollY - set.top) / set.run; act.p += (due - act.p) * (go && due > -.5 && due < 1.4 ? Math.min(1, dt * 8) : 1); }
+      scan = go ? Math.max(0, Math.min(1, scan + (ray ? 1 : -1) * dt / 1.5)) : ray ? 1 : 0;
       var i, want = picked >= 0 ? 1 : 0;
       if (picked >= 0) dyed = STOCK[picked];
       dye += (want - dye) * (go ? Math.min(1, dt * 5) : 1);
@@ -2094,6 +2245,19 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
       ink: ink,
       toggle: toggle,
       cheer: cheer,
+      call: function (k, gap, right) {                                             // the game: light climbs for a higher open and falls for a lower one, and a wrong call jolts the bones
+        if (!running() || !posed.length) return;
+        var a = posed[0].i, z = posed[posed.length - 1].i;
+        picked = k; clearTimeout(calling); calling = setTimeout(function () { picked = -1; }, 1300);
+        runner.way = gap > 0 ? -1 : 1; runner.x = gap > 0 ? z + 2 : a - 2; runner.left = z - a + 5; runner.v = 13; runner.spin = right ? 40 : 0;
+        if (right) burst = .8; else posed.forEach(function (p, n) { vslide[p.i] += n % 2 ? 5 : -5; vtwist[p.i] += n % 2 ? 6 : -6; });
+        stir(); wake();
+      },
+      xray: function () { ray = !ray; stir(); wake(); return ray; },
+      made: function () {                                                          // measured here, on this device
+        if (ready < 4 || !took) return null;
+        return { triangles: BACK.reduce(function (n, k) { return n + (bones[k].shell.n + (bones[k].core ? bones[k].core.n : 0)) / 3; }, 0), ms: took };
+      },
       measure: function (list) { moves = tick.map(function (t) { return typeof list[t] === 'number' ? list[t] : 0; }); wake(); }
     };
   })();
@@ -2394,7 +2558,7 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
         // Hold the skeleton for a beat so a fast answer doesn't flicker.
         return new Promise(function (ok) { setTimeout(function () { ok(d); }, still() ? 0 : Math.max(0, 700 - (Date.now() - started))); });
       })
-      .then(function (d) { refresh(d); fillStrip(d); })
+      .then(function (d) { refresh(d); fillStrip(d); restock(d.recent_weekends); })
       .catch(function () {
         live.classList.remove('loading');
         live.classList.add('failed');
@@ -2402,6 +2566,78 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
         $('liveStatus').textContent = 'Live prices aren’t loading right now. The forecast page linked above has the latest.';
       })
       .then(function () { clearTimeout(timer); });
+  }
+
+  /* ---------------------------------------------------------
+     BEAT GAPCAST: one past weekend, twelve calls, scored against the
+     forecast Gapcast published that Sunday. These eight weekends are a
+     copy of what its API returns, and the latest ones replace them on load.
+     Each is [Monday, [[forecast, how it opened], ...]] in the order of the strip above.
+     --------------------------------------------------------- */
+  var CALLS = [["2026-12-21",[[-1.42,2.69],[0.34,-0.46],[0.52,1.86],[0.91,4.26],[0.55,1.32],[0.18,1.77],[-0.07,2.11],[-1.32,-1.27],[0.25,0.98],[0.16,0.57],[1.08,0.32],[0.02,0.6]]],["2026-12-14",[[0.81,-0.17],[0.27,0.32],[0.5,0.25],[0.82,0.43],[0.63,0.25],[0.49,0.03],[0.98,2.27],[0.87,-0.61],[0.75,-0.46],[0.67,0.53],[2.31,0.21],[0.58,0.22]]],["2026-12-07",[[-0.53,-6.58],[-0.27,0.86],[-0.1,1.62],[0.16,1.8],[-0.45,0.51],[-0.78,1.98],[0.08,-9.7],[-0.66,-5.68],[-0.54,-0.96],[0.63,0.19],[-1.81,-0.62],[-0.23,-0.52]]],["2026-11-30",[[0.72,-2.11],[0.12,0.14],[0.79,0.23],[1.95,1.27],[1.46,1.01],[0.77,0.3],[1.46,3.75],[1.56,2.3],[1.14,0.7],[0.48,-0.77],[1.33,-0.97],[0.58,0.42]]],["2026-11-23",[[6.83,33.07],[1.45,1.55],[2.54,4.45],[4.56,7.16],[3.65,5.45],[3.06,5.51],[4.6,8.36],[5.92,12.38],[3.87,9.63],[1.3,3.21],[4.99,7.44],[2.38,4.59]]],["2026-11-16",[[1.84,-2.35],[0.45,0.24],[-0.08,0.23],[0.07,-0.66],[0.15,-1.6],[0.13,-0.26],[0.3,-0.83],[-0.73,-5.73],[-0.02,-1.33],[0.18,1.19],[-5.83,-6.53],[0.23,-0.63]]],["2026-11-09",[[-2.6,-7.27],[0.36,0.77],[0.09,2.62],[-0.01,2.55],[0.27,3.86],[0.39,3.43],[-0.2,0.57],[0.61,5.42],[-0.43,0.55],[-0.01,-0.17],[-1.97,-2.52],[0.31,0.62]]],["2026-11-02",[[0.67,1.41],[0.2,-0.57],[0.38,0.4],[1.18,0.94],[0.4,1.11],[0.07,-0.09],[0.47,1.21],[1.57,1.17],[0.56,1.31],[0.27,0.19],[2.18,-2.22],[0.37,0.41]]]];
+  var stocks = Array.prototype.map.call(live.querySelectorAll('dd'), function (d) { return { t: d.getAttribute('data-t'), name: d.previousElementSibling.textContent }; });
+  var up = $('duelUp'), down = $('duelDown'), again = $('duelAgain'), tape = $('tape'), game = null;
+  var YES = '<svg class="yes" viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg>', NO = '<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+
+  function restock(weekends) {
+    var fresh = (weekends || []).map(function (w) {
+      return [w.monday, stocks.map(function (s) {
+        var r = (w.rows || []).filter(function (x) { return x.ticker === s.t; })[0];
+        return r && num(r.sunday_evening_gap_pct) && num(r.actual_gap_pct) ? [r.sunday_evening_gap_pct, r.actual_gap_pct] : 0;
+      })];
+    }).filter(function (w) { return playable(w).length > 5; });
+    if (fresh.length > 1) CALLS = fresh;
+  }
+  function playable(w) { return w[1].map(function (r, i) { return i; }).filter(function (i) { return w[1][i] && w[1][i][0] && w[1][i][1]; }); }   // a flat open has no right answer
+
+  function deal() {
+    var pool = CALLS.filter(function (w) { return !game || w[0] !== game.day; }), w = pool[Math.floor(Math.random() * pool.length)], order = playable(w);
+    for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = order[i]; order[i] = order[j]; order[j] = t; }
+    game = { day: w[0], rows: w[1], order: order, n: 0, you: 0, it: 0, most: Math.max.apply(null, order.map(function (k) { return Math.abs(w[1][k][1]); })) };
+    tape.innerHTML = '<div class="key"><span></span><span></span><span>You</span><span>Gapcast</span></div>' + order.map(function (k) { return '<div><span class="lane"></span><b>' + (stocks[k].t === 'SP500' ? 'S&amp;P' : stocks[k].t) + '</b><span></span><span></span></div>'; }).join('');
+    ask();
+  }
+  function ask() {
+    var over = game.n === game.order.length, had = document.activeElement;
+    up.hidden = down.hidden = over; again.hidden = !over;
+    if (over && (had === up || had === down)) again.focus({ preventScroll: true });
+    if (!over && had === again) up.focus({ preventScroll: true });
+    Array.prototype.forEach.call(tape.children, function (c, i) { c.classList.toggle('now', i === game.n + 1); });
+    if (over) {
+      swapText($('duelName'), game.you > game.it ? 'You won it' : game.you < game.it ? 'Gapcast won it' : 'It’s a dead heat');
+      swapText($('duelWhen'), 'You got ' + game.you + ' of ' + game.n + ' right, and Gapcast got ' + game.it + '.');
+      if (game.you > game.it) { confetti($('duelName')); spine.cheer(); }
+      return;
+    }
+    var name = stocks[game.order[game.n]].name;
+    swapText($('duelName'), name);
+    swapText($('duelWhen'), 'Did it open higher or lower on Monday, ' + longDate(game.day, true) + '?');
+    up.setAttribute('aria-label', 'Higher, ' + name); down.setAttribute('aria-label', 'Lower, ' + name);
+  }
+  function call(higher) {
+    var k = game.order[game.n], said = game.rows[k][0], was = game.rows[k][1], me = higher === was > 0, it = said > 0 === was > 0, col = tape.children[++game.n];
+    game.you += me; game.it += it;
+    col.children[0].innerHTML = '<i class="' + (was > 0 ? 'up' : 'down') + '" style="--h:' + Math.max(3, Math.abs(was) / game.most * (innerWidth > 640 ? 60 : 50)).toFixed(1) + '"></i>';
+    col.children[2].innerHTML = me ? YES : NO; col.children[3].innerHTML = it ? YES : NO;
+    tape.children[0].children[2].textContent = 'You ' + game.you; tape.children[0].children[3].textContent = 'Gapcast ' + game.it;
+    swapText($('duelSay'), stocks[k].name + ' opened ' + Math.abs(was).toFixed(2) + '% ' + (was > 0 ? 'higher' : 'lower') + '. ' +
+      (me && it ? 'You and Gapcast both had it right.' : me ? 'You had it right and Gapcast didn’t.' : it ? 'Gapcast had it right and you didn’t.' : 'It fooled you and Gapcast both.'));
+    spine.call(k, was, me);
+    ask();
+  }
+  up.addEventListener('click', function () { call(true); });
+  down.addEventListener('click', function () { call(false); });
+  again.addEventListener('click', function () { swapText($('duelSay'), 'This is a different weekend.'); deal(); });
+  deal();
+
+  /* --------------------------------------------------------- X-ray: see how the spine is made, in numbers from this device */
+  function flipRay() { swapText($('xray').querySelector('.txt'), spine.xray() ? 'Turn off the X-ray' : 'Turn on the X-ray'); }
+  $('xray').addEventListener('click', flipRay);
+  function describe() {
+    var m = spine.made(), nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0], kb = nav && Math.round(nav.encodedBodySize / 1024);
+    if (!m) return;
+    $('tell').innerHTML = 'The glass spine is <b>' + m.triangles.toLocaleString('en-US') + '</b> triangles. Your browser sculpted them from equations in <b>' + (m.ms / 1000).toFixed(1) + ' seconds</b>, ' +
+      (kb ? 'out of one <b>' + kb + ' KB</b> file' : 'out of one file') + ' with no libraries and no 3D models.';
   }
 
   if ('IntersectionObserver' in window) {
@@ -2493,6 +2729,8 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
     var r = cover.getBoundingClientRect();
     cover.style.setProperty('--mx', (100 - (e.clientX - r.left) / r.width * 100).toFixed(1));
   });
+
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { if (e[0].isIntersecting) describe(); }, { rootMargin: '600px' }).observe($('under'));
 
   /* --------------------------------------------------------- Languages */
   var said = $('said'), idle = said.textContent;
@@ -2603,6 +2841,7 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
       { g: 'This page', label: 'Use the dark theme', run: function () { setTheme('dark'); } },
       { g: 'This page', label: 'Match my system theme', run: function () { setTheme('auto'); } },
       { g: 'This page', label: 'Pause or play the animation', run: function () { spine.toggle(); } },
+      { g: 'This page', label: 'Turn the X-ray on or off', run: function () { if (innerWidth < 1100) go($('under')); flipRay(); } },
       { g: 'This page', label: navigator.share ? 'Share this page' : 'Copy link to this page', run: sharePage }
     );
     document.querySelectorAll('[data-item]').forEach(function (n) {
