@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-theme-pref="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+<title>startups: pranav appecharla</title>
+<meta name="description" content="Two startups Pranav Appecharla is working on: Gapcast, which forecasts Monday stock opens, and a second one with a co-founder." />
+<meta name="author" content="Sai Pranav Appecharla Venkata" />
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+<meta name="color-scheme" content="dark light" />
+<link rel="canonical" href="https://pranavappecharla.github.io/startups.html" />
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Pranav Appecharla" />
+<meta property="og:locale" content="en_US" />
+<meta property="og:title" content="Startups: Pranav Appecharla" />
+<meta property="og:description" content="Two startups Pranav Appecharla is working on: Gapcast, which forecasts Monday stock opens, and a second one with a co-founder." />
+<meta property="og:url" content="https://pranavappecharla.github.io/startups.html" />
+<meta property="og:image" content="https://pranavappecharla.github.io/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:alt" content="Pranav Appecharla, computer science student at UMass Amherst" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Startups: Pranav Appecharla" />
+<meta name="twitter:description" content="Two startups Pranav Appecharla is working on: Gapcast, which forecasts Monday stock opens, and a second one with a co-founder." />
+<meta name="twitter:image" content="https://pranavappecharla.github.io/og-image.png" />
+<meta name="twitter:image:alt" content="Pranav Appecharla, computer science student at UMass Amherst" />
+
+<meta name="theme-color" content="#0B0D13" />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap" rel="stylesheet">
+
+<script>
+/* Runs before first paint so the wrong theme never flashes.
+     data-theme-pref  what the visitor chose      (dark | light | auto)
+     data-theme       what that resolves to now   (light | dark)        */
+(function () {
+  var d = document.documentElement, pref = null;
+  d.classList.add('js');
+  if (window.WebGL2RenderingContext) d.classList.add('gl');
+  try { pref = localStorage.getItem('look'); } catch (e) {}
+  if (pref !== 'light' && pref !== 'auto') pref = 'dark';                    // everyone starts in the dark, whatever their system is set to
+  d.setAttribute('data-theme-pref', pref);
+  d.setAttribute('data-theme', pref === 'auto'
+    ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : pref);
+})();
+</script>
+
+<link rel="stylesheet" href="site.css" />
+</head>
+<body>
+
+<div class="stage" id="stage" aria-hidden="true"><canvas id="sky"></canvas></div>
+<div class="grip" id="grip" aria-hidden="true"></div>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="bar" id="bar" data-zone="hero">
+  <div class="wrap">
+    <a class="brand" href="./">Pranav Appecharla</a>
+    <nav aria-label="Sections">
+      <a href="./#work">Work</a>
+      <a href="startups.html" aria-current="page">Startups</a>
+      <a href="./#experience">Experience</a>
+      <a href="./#skills">Skills</a>
+      <a href="./#credentials">Education</a>
+      <a href="./#profile">About</a>
+      <a href="./#contact">Contact</a>
+    </nav>
+    <div class="tools">
+      <button class="tool" id="openSearch" type="button" aria-haspopup="dialog" aria-label="Open menu and search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span class="menu-label">Menu</span>
+        <kbd class="key-label" id="hintKey">⌘K</kbd>
+      </button>
+      <div class="theme" id="theme">
+        <button class="tool" id="themeBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="themeMenu" aria-label="Change theme">
+          <span class="swap">
+            <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+            <svg class="i-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg>
+          </span>
+        </button>
+        <div class="morph">
+          <ul id="themeMenu" role="menu" aria-label="Theme">
+            <li role="none"><button type="button" role="menuitemradio" data-theme-to="dark" tabindex="-1" style="--i:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Dark theme<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg></button></li>
+            <li role="none"><button type="button" role="menuitemradio" data-theme-to="light" tabindex="-1" style="--i:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Light theme<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg></button></li>
+            <li role="none"><button type="button" role="menuitemradio" data-theme-to="auto" tabindex="-1" style="--i:2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg>Match system<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg></button></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main id="main" class="wrap">
+
+<header class="hero" data-zone="hero">
+  <h1><span class="w"><span style="--i:0">Startups</span></span></h1>
+  <div class="form" aria-hidden="true"></div>
+  <div class="hero-grid">
+    <div>
+      <p class="lede">I’m working on two ideas outside class. Gapcast already forecasts where stocks will open on Monday. The second is a choice between three, and I’m making it with a mechanical engineering student at UMass.</p>
+      <div class="actions">
+        <a class="btn pri" href="https://gapcast-site.vercel.app/forecast" target="_blank" rel="noopener">See Gapcast’s forecast</a>
+        <a class="btn" href="#next">See the three ideas</a>
+      </div>
+    </div>
+    <dl class="facts">
+      <div><dt>Gapcast</dt><dd>Founder, in private development with a waitlist open</dd></div>
+      <div><dt>The second</dt><dd>Co-founder, still picking between PulseBank, JointLab and InductAxis</dd></div>
+    </dl>
+  </div>
+</header>
+
+<!-- ============================================================ GAPCAST -->
+<section class="sec" id="gapcast" data-zone="work" aria-labelledby="h-gapcast">
+  <div class="form" aria-hidden="true"></div>
+  <div class="shead"><h2 id="h-gapcast">Gapcast</h2><a class="hash" href="#gapcast" data-copy aria-label="Copy link to Gapcast">#</a></div>
+  <div class="row">
+    <h3 class="meta"><b>The problem</b>Every weekend</h3>
+    <div class="body">
+      <p class="sub">American stocks go about 65 hours without an official price every weekend. The news keeps coming, and most people find out what it cost them on Monday morning.</p>
+      <p>Tokenized versions of the same stocks trade around the clock, so a weekend price does exist. It’s spread over several venues, though, and trading is thin enough that one odd trade can mislead you.</p>
+    </div>
+  </div>
+  <div class="row">
+    <h3 class="meta"><b>What it does</b>Every Sunday night</h3>
+    <div class="body">
+      <p>Gapcast collects those prices all weekend and turns them into a forecast of where each stock will open. On Monday it scores itself against what happened, and the misses stay up with the hits.</p>
+      <div class="links">
+        <a class="link roll" href="https://gapcast-site.vercel.app" target="_blank" rel="noopener">Join the waitlist</a>
+        <a class="link roll" href="./#duel">Try to beat it</a>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <h3 class="meta"><b>Who it’s for</b>Anyone holding over a weekend</h3>
+    <div class="body">
+      <p>Active traders who want a plan before the bell, newsletter writers who need a Sunday-night story, and fintech apps and small funds that want one clean weekend price.</p>
+    </div>
+  </div>
+  <div class="row">
+    <h3 class="meta"><b>Coming next</b>After the forecast model</h3>
+    <div class="body">
+      <p>A detector for bad data on thin weekends, a reader for weekend headlines, and a short Sunday briefing on what moved and why.</p>
+      <p class="note">Gapcast is general information and not investment advice.</p>
+    </div>
+  </div>
+
+  <blockquote class="scene wide" id="scene"><div class="hold">
+    <p><span><span>Wall</span> <span>Street</span> <span>stops</span></span> <span><span>on</span> <span>Friday.</span></span></p>
+    <p><span><span>Gapcast</span> <span>reads</span></span> <span><span>the</span> <span>weekend.</span></span></p>
+  </div></blockquote>
+</section>
+
+<!-- ============================================================ THE SECOND STARTUP -->
+<section class="sec" id="next" data-zone="experience" aria-labelledby="h-next">
+  <div class="form" aria-hidden="true"></div>
+  <div class="shead"><h2 id="h-next">The second startup</h2><a class="hash" href="#next" data-copy aria-label="Copy link to The second startup">#</a></div>
+  <div class="row">
+    <div class="meta"><b>Still choosing</b>Two co-founders, three ideas</div>
+    <div class="body">
+      <p class="sub">I’m co-founding this one with a mechanical engineering student at UMass. We’ve narrowed it to three ideas, and we’ll commit to one.</p>
+      <p>Each starts with a decision somebody already has to make. Open one to see what it would help them decide.</p>
+    </div>
+  </div>
+
+  <details class="idea" name="idea" open data-item="PulseBank" data-more="Data center power">
+    <summary><h3>PulseBank</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></summary>
+    <div>
+      <div>
+        <p class="sub">Shows why two battery suppliers sized the same data center differently.</p>
+        <p>An engineer comparing the bids could see where every assumption came from, replay the same power trace against both, and send the supplier one precise question.</p>
+      </div>
+      <svg class="sketch" viewBox="0 0 360 150" aria-hidden="true"><path pathLength="1" d="M6 118h26l5-74h22l5 74h22l5-52h18l5 52h22l5-86h22l5 86h22l5-60h18l5 60h12"/><path class="ghost-line" d="M6 134h224"/><rect pathLength="1" x="262" y="66" width="34" height="68" rx="5"/><rect pathLength="1" x="312" y="24" width="34" height="110" rx="5"/><path pathLength="1" d="M273 57h12M323 15h12"/></svg>
+    </div>
+  </details>
+  <details class="idea" name="idea" data-item="JointLab" data-more="Robot parts">
+    <summary><h3>JointLab</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></summary>
+    <div>
+      <div>
+        <p class="sub">Tells a robot builder whether a cheaper replacement servo will still hold its position.</p>
+        <p>Both parts go on the same bench under the load the robot will carry, so a marginal swap gets turned down before anyone rewrites the control software.</p>
+      </div>
+      <svg class="sketch" viewBox="0 0 360 150" aria-hidden="true"><path pathLength="1" d="M34 138h74M71 138v-22"/><circle pathLength="1" cx="71" cy="102" r="14"/><path pathLength="1" d="M80 91l52-55"/><circle pathLength="1" cx="142" cy="26" r="14"/><path pathLength="1" d="M156 28l132 18M288 46l22-14M288 46l18 20"/><path class="ghost-line" d="M154 34l126 48M280 82l25-7M280 82l12 23"/></svg>
+    </div>
+  </details>
+  <details class="idea" name="idea" data-item="InductAxis" data-more="Robotics teaching">
+    <summary><h3>InductAxis</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></summary>
+    <div>
+      <div>
+        <p class="sub">A force and torque lab kit that a teaching assistant can set up alone.</p>
+        <p>It would come with its own calibration record, a quick check and an exercise that works the same way every time, so each team gets a station instead of sharing one instrument.</p>
+      </div>
+      <svg class="sketch" viewBox="0 0 360 150" aria-hidden="true"><path pathLength="1" d="M170 92V12"/><path pathLength="1" d="M170 92l112 20"/><path pathLength="1" d="M170 92l-86 44"/><path pathLength="1" d="M146 36a24 9 0 1 0 48 0"/><path pathLength="1" d="M240 82a9 23 10 1 1-8 44"/><path pathLength="1" d="M108 100a12 22 -28 1 0 26 34"/><circle pathLength="1" cx="170" cy="92" r="9"/></svg>
+    </div>
+  </details>
+</section>
+
+<!-- ============================================================ CONTACT -->
+<section class="sec" id="contact" data-zone="contact" aria-labelledby="h-contact">
+  <div class="form" aria-hidden="true"></div>
+  <div class="shead"><h2 id="h-contact">Contact</h2><a class="hash" href="#contact" data-copy aria-label="Copy link to Contact">#</a></div>
+  <div class="contact">
+    <p>If you trade over weekends, buy batteries, build robots or teach a lab, I’d like to hear what we’ve got wrong.</p>
+    <a class="mail" id="mail" href="mailto:pranav.appecharla@gmail.com">pranav.appecharla@gmail.com</a>
+    <div class="actions">
+      <a class="btn pri" href="https://calendly.com/pranav-appecharla/30min" target="_blank" rel="noopener">Book 30 minutes</a>
+      <button class="btn copy-mail" type="button"><span class="swap" aria-hidden="true"><svg class="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.500V5a2 2 0 0 1 2-2h8.500A1.5 1.5 0 0 1 15 4.500V5"/></svg><svg class="i-ok tick" viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg></span><span class="txt" aria-live="polite">Copy email</span></button>
+      <button class="btn" type="button" id="saveCard">Save contact</button>
+      <a class="btn" href="resume.pdf" download="Sai-Pranav-Appecharla-Resume.pdf">Download résumé</a>
+      <a class="link" href="https://linkedin.com/in/pranavappecharla" target="_blank" rel="me noopener">LinkedIn</a>
+      <a class="link" href="https://github.com/pranavappecharla" target="_blank" rel="me noopener">GitHub</a>
+      <a class="link" href="https://wa.me/15188941014" target="_blank" rel="noopener">WhatsApp</a>
+    </div>
+  </div>
+</section>
+
+<footer data-zone="contact">
+  <span>Sai Pranav Appecharla Venkata</span>
+  <button class="heart" id="heart" type="button" aria-pressed="false"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20.500S3.500 15.400 3.500 9.300A4.700 4.700 0 0 1 12 6.600a4.700 4.700 0 0 1 8.500 2.700c0 6.100-8.500 11.200-8.500 11.200z"/></svg></span><span class="txt">Like this site</span></button>
+  <button class="calm" id="calm" type="button">Pause the animation</button>
+  <!-- Change this by hand when the content changes. -->
+  <span>Updated December 2026</span>
+</footer>
+</main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="6" result="b"/><feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="g"/><feComposite in="SourceGraphic" in2="g" operator="atop"/></filter></svg>
+<div class="plus away" id="plus" data-zone="hero">
+  <div class="goo" aria-hidden="true"><i></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i></div>
+  <div class="keys" id="plusKeys">
+    <a style="--i:1" href="mailto:pranav.appecharla@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18a1 1 0 0 1 1 1v.35l-10 6.1L2 5.35V5a1 1 0 0 1 1-1Zm19 3.7V19a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7.700l9.480 5.790a1 1 0 0 0 1.040 0L22 7.700Z"/></svg><span>Send an email</span></a>
+    <a style="--i:2" href="https://calendly.com/pranav-appecharla/30min" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1V3a1 1 0 0 1 1-1ZM5 9v10h14V9H5Zm2.500 2.500h3v3h-3v-3Z"/></svg><span>Book 30 minutes</span></a>
+    <a style="--i:3" href="https://linkedin.com/in/pranavappecharla" target="_blank" rel="me noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.340 7.430a2.070 2.070 0 1 1 0-4.130 2.070 2.070 0 0 1 0 4.130ZM7.120 20.450H3.550V9h3.570v11.450ZM20.450 20.450h-3.560v-5.570c0-1.330-.03-3.040-1.850-3.040-1.860 0-2.140 1.450-2.140 2.940v5.670H9.350V9h3.410v1.560h.05c.47-.9 1.630-1.850 3.360-1.850 3.590 0 4.260 2.370 4.260 5.450v6.290Z"/></svg><span>See my LinkedIn</span></a>
+    <a style="--i:4" href="https://github.com/pranavappecharla" target="_blank" rel="me noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.370.5 0 5.870 0 12.500c0 5.300 3.440 9.800 8.210 11.390.6.11.82-.26.82-.58 0-.29-.01-1.050-.02-2.060-3.340.73-4.040-1.610-4.040-1.610-.55-1.390-1.340-1.760-1.340-1.760-1.090-.75.08-.73.08-.73 1.210.09 1.840 1.240 1.840 1.240 1.070 1.830 2.810 1.300 3.500.99.11-.78.42-1.300.76-1.600-2.670-.3-5.470-1.330-5.470-5.930 0-1.310.47-2.380 1.240-3.220-.13-.3-.54-1.520.11-3.180 0 0 1.010-.32 3.300 1.230a11.500 11.500 0 0 1 6.010 0c2.290-1.550 3.300-1.230 3.300-1.230.65 1.660.24 2.880.12 3.180.77.84 1.230 1.910 1.230 3.220 0 4.610-2.800 5.620-5.480 5.920.43.37.81 1.100.81 2.220 0 1.610-.01 2.900-.01 3.290 0 .32.21.7.83.58A12 12 0 0 0 24 12.500C24 5.870 18.630.5 12 .5z"/></svg><span>See my GitHub</span></a>
+  </div>
+  <button class="main" id="plusBtn" type="button" aria-expanded="false" aria-controls="plusKeys" aria-label="Quick contact options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+</div>
+
+<!-- ============================================================ SEARCH PALETTE -->
+<dialog class="pal" id="pal" aria-label="Menu and search">
+  <div class="palbox">
+    <div class="palhead" id="palHead">
+      <div class="field" id="field"><input id="palInput" type="text" placeholder="Search this site"
+             autocomplete="off" spellcheck="false" autocapitalize="off" enterkeyhint="go"
+             role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="palList"
+             aria-label="Search projects, skills and sections" /></div>
+      <button class="palclear" id="palClear" type="button" aria-label="Clear search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button class="palclose" id="palClose" type="button">Close</button>
+    </div>
+    <div class="pallist" id="palList" role="listbox" aria-label="Results"></div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="site.js"></script>
+
+</body>
+</html>

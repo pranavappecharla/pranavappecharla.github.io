@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs><linearGradient id="g" x1="14" y1="6" x2="52" y2="60" gradientUnits="userSpaceOnUse"><stop stop-color="#7CF0DC"/><stop offset=".36" stop-color="#8DB8FF"/><stop offset=".68" stop-color="#C9A6FF"/><stop offset="1" stop-color="#FF9CC9"/></linearGradient></defs>
+  <rect width="64" height="64" rx="15" fill="#0B0D13"/>
+  <!-- A lowercase p whose stem is a spine -->
+  <g fill="url(#g)"><rect x="12" y="8" width="13" height="10" rx="3.500"/><rect x="12" y="21" width="13" height="10" rx="3.500"/><rect x="12" y="34" width="13" height="10" rx="3.500"/><rect x="12" y="47" width="13" height="10" rx="3.500"/></g>
+  <path d="M29 13h5a13 13 0 0 1 0 26h-5" fill="none" stroke="url(#g)" stroke-width="10" stroke-linecap="round"/>
+</svg>
