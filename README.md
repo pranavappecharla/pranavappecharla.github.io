@@ -1,16 +1,16 @@
-# 🌐 Personal Portfolio
+# Personal Portfolio
 
-Welcome to the source code for my personal portfolio website.
+**Live site:** https://pranavappecharla.github.io/
 
-This website serves as a central hub for my work as a Computer Science student, showcasing my projects, research, certifications, and technical interests in Artificial Intelligence, Cloud Computing, and Software Engineering.
+Source code for my personal portfolio: a single self-contained `index.html` (plus `site.css` and `site.js`) for my work as a Computer Science student at UMass Amherst.
 
-## 🚀 About
+## What it shows
 
-The portfolio highlights:
-
-- 🤖 AI and autonomous agent projects
-- 📄 Research on Large Language Models and citation hallucinations
-- 💻 Software engineering projects
+- 💻 Projects, including [Gapcast](https://gapcast-site.vercel.app) and CourseFlow
+- 📄 Research on large language models and citation hallucinations
 - ☁️ Cloud computing and cybersecurity certifications
-- 📜 Professional achievements and academic milestones
-- 📬 Contact information and social links
+- 🎓 Experience, academic milestones and contact links
+
+## Run locally
+
+Open `index.html` in a browser. No build step.
