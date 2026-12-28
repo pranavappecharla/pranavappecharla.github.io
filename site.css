@@ -447,6 +447,8 @@ h4{font-weight:700;font-size:21px;line-height:1.3;letter-spacing:-.01em}
 @media (max-width:1020px){.split{grid-template-columns:1fr}}
 
 /* ============================================================ EXPERIENCE, BY JOB TITLE */
+#activities{margin-top:96px;scroll-margin-top:110px}
+.place:has(+ #activities){border-bottom:0}
 .place{padding-top:34px;border-bottom:1px solid var(--line);scroll-margin-top:84px}
 .place:last-child{border-bottom:0}
 .role{font-weight:800;font-variation-settings:'wdth' 84;font-size:clamp(44px,6.4vw,96px);line-height:1;letter-spacing:-.03em;margin-left:-.03em}
@@ -849,6 +851,6 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
   .hero{padding:0 0 10pt} h1{font-size:30pt;color:#000!important} .lede,.contact p{font-size:11pt}
   .hero-grid{margin-top:10pt}
   .sec{padding:14pt 0 0} h2{font-size:15pt} h3{font-size:12pt} .feature h3{font-size:18pt} .role{font-size:12pt;margin:0} .body .org{font-size:10.5pt} .mail{font-size:14pt}
-  .row,.feature{padding:8pt 0} .row{break-inside:avoid} .shead{break-after:avoid}
+  .row:has(.tongues){display:block} .row,.feature{padding:8pt 0} .row{break-inside:avoid} .shead{break-after:avoid}
   h1 *,h1{animation:none!important;transform:none!important;clip-path:none!important}
 }

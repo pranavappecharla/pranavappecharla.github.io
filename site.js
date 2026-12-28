@@ -1600,7 +1600,7 @@
         body.appendChild(tr);
       });
       table.replaceChild(body, table.tBodies[0]);
-      var live = { fc: pct(ev.avg_miss_pct), base: pct(t.no_change_avg_miss_pct), dir: pct(ev.direction_hit_rate * 100, 0), weekends: t.weekends };
+      var live = { fc: pct(ev.avg_miss_pct), base: pct(t.no_change_avg_miss_pct), dir: pct(ev.direction_hit_rate * 100, 0), weekends: t.weekends, closer: pct((1 - ev.avg_miss_pct / t.no_change_avg_miss_pct) * 100, 0) };
       document.querySelectorAll('[data-live]').forEach(function (n) { popIn(n, String(live[n.getAttribute('data-live')])); });
       $('asof').textContent = 'Live from Gapcast: ' + longDate(t.first_friday) + ' to ' + longDate(t.last_friday, true) + '.';
       draw();
