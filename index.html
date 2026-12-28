@@ -55,6 +55,7 @@
 })();
 </script>
 
+<script type="speculationrules">{"prefetch":[{"urls":["startups.html"],"eagerness":"moderate"}]}</script>
 <link rel="stylesheet" href="site.css" />
 </head>
 <body>
@@ -242,45 +243,43 @@
 
   <!-- Links to the GitHub profile on purpose. Point it at the CourseFlow repo or its
        GitHub Pages URL once you want people landing there directly. -->
-  <article class="row" data-item="CourseFlow" data-more="Degree planner">
-    <div class="meta"><b>2026</b>JavaScript, HTML, CSS, JSON, GitHub Pages</div>
-    <div class="body wide">
-      <h3>CourseFlow, a <span style="white-space:nowrap">four-year</span> degree planner</h3>
-      <p>A single-file web app that maps a computer science degree semester by semester, with requirement and prerequisite tracking. Plans export and import as JSON.</p>
-      <p>I kept the code modular and documented, tested each feature in the browser before every release, and reviewed all AI-suggested code.</p>
-      <div class="links"><a class="link roll" href="https://github.com/pranavappecharla" target="_blank" rel="noopener">Find it on GitHub</a></div>
-
-      <!-- A six-course slice of CourseFlow's prerequisite check, using its own catalog data. -->
-      <div class="planner-wrap">
-        <div class="planner" id="planner" role="group" aria-label="Prerequisite demo">
-          <p>Try the prerequisite check. Tick the courses in an order UMass would allow.</p>
-          <div class="terms">
-            <fieldset style="--i:0"><legend>First fall</legend>
-            <label class="course"><input type="checkbox" id="c110" data-code="CICS 110" data-name="Foundations of Programming" /><span class="box" aria-hidden="true"><svg class="tick" viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg></span><b>CICS 110</b><small>Foundations of Programming</small></label>
-            <label class="course"><input type="checkbox" id="c131" data-code="MATH 131" data-name="Calculus I" /><span class="box" aria-hidden="true"><svg class="tick" viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg></span><b>MATH 131</b><small>Calculus I</small></label>
-            </fieldset>
-            <fieldset style="--i:1"><legend>First spring</legend>
-            <label class="course"><input type="checkbox" id="c160" data-code="CICS 160" data-name="Object-Oriented Programming" data-needs="c110" /><span class="box" aria-hidden="true"><svg class="tick" viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg></span><b>CICS 160</b><small>Object-Oriented Programming</small></label>
-            <label class="course"><input type="checkbox" id="c132" data-code="MATH 132" data-name="Calculus II" data-needs="c131" /><span class="box" aria-hidden="true"><svg class="tick" viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg></span><b>MATH 132</b><small>Calculus II</small></label>
-            </fieldset>
-            <fieldset style="--i:2"><legend>Second fall</legend>
-            <label class="course"><input type="checkbox" id="c210" data-code="CICS 210" data-name="Data Structures" data-needs="c160" /><span class="box" aria-hidden="true"><svg class="tick" viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg></span><b>CICS 210</b><small>Data Structures</small></label>
-            <label class="course"><input type="checkbox" id="c250" data-code="COMPSCI 250" data-name="Introduction to Computation" data-needs="c160 c132" /><span class="box" aria-hidden="true"><svg class="tick" viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg></span><b>COMPSCI 250</b><small>Introduction to Computation</small></label>
-            </fieldset>
-          </div>
-          <p class="say" role="status"><span id="say">Two courses are open to start with.</span></p>
-        </div>
+  <article class="feature" data-item="CourseFlow" data-more="Degree planner">
+    <h3>CourseFlow</h3>
+    <div class="split">
+      <div class="body"><p class="sub">A degree planner that maps four years of computer science, semester by semester, and checks the plan as you change it.</p></div>
+      <div class="body">
+        <p>It’s a single-file web app with requirement and prerequisite tracking, and plans export and import as JSON. I kept the code modular and documented, tested each feature in the browser before every release, and reviewed all AI-suggested code.</p>
+        <p class="stack">JavaScript, HTML, CSS, JSON, GitHub Pages. 2026</p>
+        <div class="links"><a class="link roll" href="https://github.com/pranavappecharla" target="_blank" rel="noopener">Find it on GitHub</a></div>
       </div>
+    </div>
+    <div class="degree" id="degree">
+      <h4>Fail a class and see what it takes down</h4>
+      <p>These are the computer science and math courses in my own plan, joined by CourseFlow’s prerequisite data. Pick one to fail it, and the retake pushes everything that depends on it.</p>
+      <div class="map" id="map" role="group" aria-label="Courses by semester"><svg id="wires" aria-hidden="true"></svg></div>
+      <div class="ruling"><p role="status"><span id="mapSay">Everything passes, and it fits in eight semesters.</span></p><button class="btn" type="button" id="mapReset" hidden>Pass everything</button></div>
+      <p class="note">It assumes every course runs every semester, and it leaves out credit limits.</p>
     </div>
   </article>
 
   <!-- No link yet: add the arXiv URL here once the preprint exists. -->
-  <article class="row" data-item="Detecting the Undetectable: Citation Hallucination in LLMs" data-more="Survey paper">
-    <div class="meta"><b>2026, in progress</b>Survey paper, natural language processing</div>
-    <div class="body">
-      <h3>Detecting the Undetectable: Citation Hallucination in LLMs</h3>
-      <p>A survey of methods for catching citations that language models make up. I’ve reviewed dozens of papers and benchmarks, contrasting how detectors score on benchmarks with how they hold up in practice. Planned as an arXiv preprint (cs.CL).</p>
+  <article class="feature" data-item="Detecting the Undetectable: Citation Hallucination in LLMs" data-more="Survey paper">
+    <h3>Detecting the Undetectable</h3>
+    <div class="split">
+      <div class="body"><p class="sub">A survey of citation hallucination in LLMs: the references that language models make up, and the methods for catching them.</p></div>
+      <div class="body">
+        <p>I’ve reviewed dozens of papers and benchmarks, contrasting how detectors score on benchmarks with how they hold up in practice. It’s planned as an arXiv preprint (cs.CL).</p>
+        <p class="stack">Natural language processing. 2026, in progress</p>
+      </div>
     </div>
+    <form class="cite" id="cite" data-item="Check a citation" data-more="Does the paper exist?">
+      <h4><label for="citeIn">Paste a reference and see if the paper exists</label></h4>
+      <textarea id="citeIn" rows="3" spellcheck="false" autocomplete="off">Vaswani, A., Shazeer, N., &amp; Hinton, G. (2019). Attention is all you need. Advances in Neural Information Processing Systems.</textarea>
+      <div class="asks"><button class="btn pri" id="citeGo" type="submit"><span class="txt">Check it</span></button>
+        <p>Or try <button type="button" class="link" data-ref="Lin, S., Hilton, J., &amp; Evans, O. (2022). TruthfulQA: Measuring how models mimic human falsehoods. Proceedings of ACL.">a good one</button>, <button type="button" class="link" data-ref="Vaswani, A., Shazeer, N., &amp; Hinton, G. (2019). Attention is all you need. Advances in Neural Information Processing Systems.">a mangled one</button> or <button type="button" class="link" data-ref="Whitfield, R., &amp; Okafor, T. (2023). Transparent citation graphs for honest language models. arXiv preprint.">one I made up</button>.</p></div>
+      <div class="proof" id="proof" role="status"></div>
+      <p class="note">The title goes to OpenAlex, a public index of research papers, and nowhere else. This can tell whether a paper exists and whether its details match. It can’t tell whether the paper says what it’s cited for.</p>
+    </form>
   </article>
 
   <blockquote class="scene" id="scene"><div class="hold">
@@ -294,31 +293,52 @@
   <div class="form" aria-hidden="true"></div>
   <div class="shead"><h2 id="h-experience">Experience</h2><a class="hash" href="#experience" data-copy aria-label="Copy link to Experience">#</a></div>
 
-  <article class="row" data-item="AI and Python Intern" data-more="IIT Jammu">
-    <div class="meta"><b>June – July 2025</b>Jammu, India (hybrid)</div>
-    <div class="body">
-      <h3>AI and Python Intern, <a class="link" href="https://summerschool.iitjammu.ac.in/" target="_blank" rel="noopener">IIT Jammu Executive Programs</a></h3>
-      <ul>
-        <li>Built and evaluated machine learning models in Python (NumPy, Pandas, <span class="nb">scikit-learn)</span> on multiple datasets, from preprocessing and feature engineering through training and error analysis.</li>
-        <li>Presented results to IIT Jammu faculty in review sessions, as one of a small group of students selected for the pre-university program.</li>
-      </ul>
+  <article class="place" data-item="Cloud Computing Intern" data-more="YuvaIntern">
+    <p class="where">Remote</p>
+    <div class="row">
+      <div class="meta"><b>Winter 2026 – 2027</b>Four weeks</div>
+      <div class="body">
+        <h3>Cloud Computing Winter Intern, YuvaIntern</h3>
+        <ul>
+          <li>For the second week’s project I built and hosted a small site that explains object and block storage. <a class="link" href="https://pranavappecharla.github.io/yuvaintern-week2-site/" target="_blank" rel="noopener">See the project</a></li>
+        </ul>
+      </div>
     </div>
   </article>
-
-  <article class="row" data-item="Selected Delegate, PASCH International Exchange" data-more="Goethe-Institut">
-    <div class="meta"><b>June – July 2023</b>Bremen, Germany</div>
-    <div class="body">
-      <h3>Selected Delegate, <a class="link" href="https://www.pasch-net.de/en/pasch-initiative/ueber-die-initiative.html" target="_blank" rel="noopener">PASCH International Exchange</a></h3>
-      <ul>
-        <li>One of only 17 students from India selected on merit for a fully funded German immersion program run by the Goethe-Institut.</li>
-        <li>Worked on team projects with international delegates, presented to a multicultural audience, and earned the Goethe-Institut A2 certificate.</li>
-      </ul>
+  <article class="place" data-item="HackUMass and Hackachusetts" data-more="Hackathons">
+    <p class="where">Massachusetts</p>
+    <div class="row">
+      <div class="meta"><b>Fall 2026</b>First semester</div>
+      <div class="body">
+        <h3>Hackathon participant, HackUMass and Hackachusetts</h3>
+      </div>
     </div>
   </article>
-
-  <article class="row" data-item="HackUMass and Hackachusetts" data-more="Hackathons">
-    <div class="meta"><b>Fall 2026</b>Massachusetts</div>
-    <div class="body"><h3>Hackathon participant, HackUMass and Hackachusetts</h3></div>
+  <article class="place" data-item="AI and Python Intern" data-more="IIT Jammu">
+    <p class="where">Jammu</p>
+    <div class="row">
+      <div class="meta"><b>June – July 2025</b>India (hybrid)</div>
+      <div class="body">
+        <h3>AI and Python Intern, <a class="link" href="https://summerschool.iitjammu.ac.in/" target="_blank" rel="noopener">IIT Jammu Executive Programs</a></h3>
+        <ul>
+          <li>Built and evaluated machine learning models in Python (NumPy, Pandas, <span class="nb">scikit-learn)</span> on multiple datasets, from preprocessing and feature engineering through training and error analysis.</li>
+          <li>Presented results to IIT Jammu faculty in review sessions, as one of a small group of students selected for the pre-university program.</li>
+        </ul>
+      </div>
+    </div>
+  </article>
+  <article class="place" data-item="Selected Delegate, PASCH International Exchange" data-more="Goethe-Institut">
+    <p class="where">Bremen</p>
+    <div class="row">
+      <div class="meta"><b>June – July 2023</b>Germany</div>
+      <div class="body">
+        <h3>Selected Delegate, <a class="link" href="https://www.pasch-net.de/en/pasch-initiative/ueber-die-initiative.html" target="_blank" rel="noopener">PASCH International Exchange</a></h3>
+        <ul>
+          <li>One of only 17 students from India selected on merit for a fully funded German immersion program run by the Goethe-Institut.</li>
+          <li>Worked on team projects with international delegates, presented to a multicultural audience, and earned the Goethe-Institut A2 certificate.</li>
+        </ul>
+      </div>
+    </div>
   </article>
 </section>
 
@@ -418,6 +438,21 @@
       <p>Away from the keyboard I listen to a lot of music and follow the markets. I manage my own portfolio of stocks, ETFs, mutual funds and crypto.</p>
       <p>I’m fluent in English and a native Telugu speaker. I also speak professional Hindi and A2 German, and I’m learning Japanese.</p>
       <p>This winter I’m in a four-week remote cloud computing program with YuvaIntern and studying for three certification exams in January. I’m also working on <a class="link" href="startups.html">two startups</a>.</p>
+    </div>
+  </div>
+
+  <div class="rally" id="rally" data-item="Play a rally" data-more="Tennis against the spine">
+    <h3>Keep a rally going</h3>
+    <p>The spine returns everything. Each vertebra rings its own note, so a long rally turns into a tune.</p>
+    <div class="serve">
+      <button class="btn pri" id="serve" type="button"><span class="txt">Serve</span></button>
+      <button class="btn" id="sound" type="button" aria-pressed="false"><span class="txt">Turn the sound on</span></button>
+      <p role="status" id="rallySay">Move the racket with your mouse or the arrow keys.</p>
+    </div>
+    <div class="court" id="court">
+      <div class="form" aria-hidden="true"></div>
+      <b class="tally" id="tally" aria-hidden="true">0</b>
+      <i class="racket" id="racket"></i>
     </div>
   </div>
 </section>

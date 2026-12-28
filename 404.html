@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-theme-pref="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>page not found: pranav appecharla</title>
+<meta name="robots" content="noindex" />
+<meta name="color-scheme" content="dark light" />
+<meta name="theme-color" content="#0B0D13" />
+<!-- GitHub serves this page at whatever address was missing, so every path starts at the root. -->
+<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap" rel="stylesheet">
+
+<script>
+/* Runs before first paint so the wrong theme never flashes.
+     data-theme-pref  what the visitor chose      (dark | light | auto)
+     data-theme       what that resolves to now   (light | dark)        */
+(function () {
+  var d = document.documentElement, pref = null;
+  d.classList.add('js');
+  try { pref = localStorage.getItem('look'); } catch (e) {}
+  if (pref !== 'light' && pref !== 'auto') pref = 'dark';                    // everyone starts in the dark, whatever their system is set to
+  d.setAttribute('data-theme-pref', pref);
+  d.setAttribute('data-theme', pref === 'auto'
+    ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : pref);
+})();
+</script>
+
+<link rel="stylesheet" href="/site.css" />
+<style>
+.lost{min-height:100vh;min-height:100svh;display:grid;align-content:center;gap:34px;padding:60px 0}
+.lost h1{color:var(--text)}
+.lost svg{width:min(62vw,300px);fill:none;stroke:var(--accent);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.lost .out{animation:out 1.1s .35s cubic-bezier(.3,1.35,.5,1) both}
+@keyframes out{from{transform:none}}
+.lost .out{transform:translate(64px,5px) rotate(9deg)}
+</style>
+</head>
+<body>
+<main class="wrap"><div class="lost" data-zone="hero">
+  <svg viewBox="0 0 260 214" aria-hidden="true"><rect x="40" y="4" width="112" height="46" rx="11"/><rect x="47" y="57" width="98" height="13" rx="6.5"/><rect x="38" y="77" width="116" height="48" rx="11"/><rect class="out" x="46" y="132" width="100" height="14" rx="7"/><rect x="36" y="153" width="120" height="52" rx="11"/></svg>
+  <h1>Slipped disc</h1>
+  <p class="lede">There’s nothing at this address. The page may have moved, or the link has a typo.</p>
+  <div class="actions"><a class="btn pri" href="/">Go to the home page</a><a class="btn" href="/startups.html">See my startups</a></div>
+</div></main>
+</body>
+</html>

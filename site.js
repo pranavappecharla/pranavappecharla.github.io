@@ -168,7 +168,7 @@
       addEventListener('scroll', match, { passive: true });
       addEventListener('resize', relay);
       if ('ResizeObserver' in window) new ResizeObserver(relay).observe(main);
-      return { ink: colors, toggle: function () {}, cheer: function () {}, measure: function () {}, call: function () {}, xray: function () {}, made: function () {} };
+      return { ink: colors, toggle: function () {}, cheer: function () {}, measure: function () {}, call: function () {}, xray: function () {}, made: function () {}, feel: function () {} };
     }
 
     /* ------------------------------------------------ Shaders */
@@ -215,6 +215,23 @@
       'float w=(vP.x-uEye.x*1.9+vP.y*.55+uSheen)/uEye.z;float band=smoothstep(-.34,-.08,w)*smoothstep(.30,.02,w)+.45*smoothstep(.40,.46,w)*smoothstep(.62,.54,w);',
       'c+=band*face*uGloss*(.55+.45*s)*vec3(.45,1.,.9)*.36;',
       'o=vec4(finish(c),1.);}'].join('\n');
+
+    // A tennis ball. The seam on a unit sphere is x = cos\u00b3t, y = sin\u00b3t, z = \u221a3 sin t cos t, so z\u00b3 = 3\u221a3xy all along it.
+    var BALL_V = TOP + VIEW + PLACE + [
+      'uniform vec4 uAt;out vec2 vQ;',
+      'void main(){vQ=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;gl_Position=place(uAt.xyz+vec3(vQ*uAt.w,0.));}'].join('\n');
+    var BALL_F = TOP + FINISH + [
+      'in float vFade;in vec2 vQ;uniform int uPass;uniform vec3 uL;uniform float uNight;uniform mat3 uTurn;out vec4 o;',
+      'void main(){float d=length(vQ);if(uPass==2){if(d>1.)discard;o=vec4(clamp(vFade,0.,1.)*.8);return;}',
+      'vec3 N=vec3(vQ,sqrt(max(0.,1.-d*d))),l=N*uTurn;',
+      'float fuzz=sin(l.x*47.+sin(l.y*39.)*2.)*sin(l.y*53.+sin(l.z*41.)*2.)*sin(l.z*49.+sin(l.x*43.)*2.);',
+      'float a=1.-smoothstep(.955,.995,d+fuzz*.012);if(a<=0.)discard;',
+      'vec3 g=vec3(-5.196*l.y,-5.196*l.x,3.*l.z*l.z);float seam=1.-smoothstep(.045,.085,abs(l.z*l.z*l.z-5.196*l.x*l.y)/max(.4,length(g-l*dot(g,l))));',
+      'vec3 base=mix(vec3(.62,.80,.045)*(1.+.16*fuzz),vec3(.90,.93,.86),seam);',
+      'float lit=clamp((dot(N,uL)+.42)/1.42,0.,1.);',
+      'vec3 c=base*(mix(vec3(.34,.38,.36),vec3(.16,.18,.26),uNight)+lit*lit*vec3(1.02,.99,.92));',
+      'c+=mix(vec3(.10,.12,.10),vec3(.22,.18,.42),uNight)*pow(1.-N.z,2.6);',                 // the fuzz catches light at the rim
+      'o=vec4(finish(c),a);}'].join('\n');
 
     var BONE_V = TOP + VIEW + PLACE + [
       'layout(location=0) in vec3 a;layout(location=1) in vec3 n;uniform mat3 uM;uniform vec3 uC;centroid out vec3 vP,vN,vL;',
@@ -290,7 +307,7 @@
 
     // Dust in the light. Clouds of it hang around the spine, drift with the scroll and part for the pointer.
     var DUST_V = TOP + VIEW + [
-      'uniform float uTime,uUnit,uPx,uNight,uEdge,uTravel,uFront,uBurst;uniform vec3 uBox;uniform vec4 uSlots[7];uniform int uMode;uniform vec3 uMouse;uniform vec3 uCoreA,uCoreB;out vec4 vC;',
+      'uniform float uTime,uUnit,uPx,uNight,uEdge,uTravel,uFront,uBurst;uniform vec3 uBox;uniform vec4 uSlots[8];uniform int uMode;uniform vec3 uMouse;uniform vec3 uCoreA,uCoreB;out vec4 vC;',
       'float h(float n){return fract(sin(n*12.9898+4.1414)*43758.5453);}',
       'void main(){float i=float(gl_VertexID),a=h(i+.13),b=h(i+7.31),c=h(i+3.77),e=h(i+9.19),g=h(i+5.53);vec3 p;float span=uBox.z+260.,t=uTime*(.05+.10*c),ang=a*6.28318+t*(g>.5?1.:-1.);',
       'float keep=1.;',
@@ -300,7 +317,7 @@
       'vec3 n=vec3(r0*cos(a2),r0*sin(a2)*1.5,(c-.5)*2.6)*s;y=mod(h(cl+.31)*span+n.y-uTravel*(.8+.35*h(cl+6.1))-uTime*5.,span)-130.;float R0=uUnit*(1.05+.75*h(cl+2.9));',
       'p=vec3(uBox.x+cos(ca)*R0+n.x,uBox.y+y,sin(ca)*R0*.8+n.z);p+=sin(p.yzx*(5.5/uUnit)+vec3(0.,2.,4.)+uTime*.25)*uUnit*.11;p+=sin(p.zxy*(13./uUnit)+cl)*uUnit*.045;a=fract(h(cl+3.3)+.2*a);keep=.35+.65*e;}else{',
       'float w=sin(p.y*.0071+ang+uTravel*.004)+sin(p.y*.0133-ang*2.-uTravel*.0021)+.6*sin(p.x*.011+uTime*.2)+.5*sin(p.y*.031+p.x*.027);keep=smoothstep(.35,1.5,w);}}',
-      'else{vec4 s=uSlots[int(b*6.999)];float y=(e+g-1.);p=vec3(a*uWin.z,s.x+y*s.y*.47,(c-.5)*uUnit*2.);p.x=mod(p.x-uTravel*(.2+.3*c),uWin.z);p.y+=sin(uTime*.4+a*20.)*6.;',
+      'else{vec4 s=uSlots[int(b*7.999)];float y=(e+g-1.);p=vec3(a*uWin.z,s.x+y*s.y*.47,(c-.5)*uUnit*2.);p.x=mod(p.x-uTravel*(.2+.3*c),uWin.z);p.y+=sin(uTime*.4+a*20.)*6.;',
       'float w=sin(p.x*.017+s.x)+sin(p.x*.031-y*3.);keep=smoothstep(0.,1.1,w)*step(1.,s.y);}',
       'p+=vec3(sin(uTime*.31+i),cos(uTime*.27+i*1.7),sin(uTime*.23+i*.6))*7.;',
       'vec2 m=p.xy-uMouse.xy;float d=length(m)+.01,f=uMouse.z*exp(-d*d/(uUnit*uUnit*.55));p.xy+=m/d*f*uUnit*.45;p.z+=f*uUnit*.4;',
@@ -523,7 +540,7 @@
       } catch (e) { kinds.forEach(function (k) { cast(sculpt(k, .05)); }); }
     }
     function setup() {
-      program('type', LETTER_V, LETTER_F); program('bone', BONE_V, BONE_F); program('cord', CORD_V, CORD_F); program('dust', DUST_V, DUST_F); program('sky', FULL_V, SKY_F); program('blur', FULL_V, BLUR_F); program('copy', FULL_V, COPY_F);
+      program('type', LETTER_V, LETTER_F); program('bone', BONE_V, BONE_F); program('cord', CORD_V, CORD_F); program('dust', DUST_V, DUST_F); program('sky', FULL_V, SKY_F); program('blur', FULL_V, BLUR_F); program('copy', FULL_V, COPY_F); program('ball', BALL_V, BALL_F);
       halfFloat = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
       var grid = [], idx = [], i, j;
       for (j = 0; j < RINGS; j++) for (i = 0; i <= SIDES; i++) grid.push(j, i / SIDES);
@@ -705,7 +722,7 @@
     var WARM = ['#FF6A6A', '#FF5E86', '#FF5FB0', '#E05CF0', '#A55BFF', '#6E63FF', '#4C86FF', '#5A78FF', '#9A5CFF', '#EE5ACF', '#FF5E92', '#FF6E5E'];
     var COOL = ['#FFA071', '#FF8C9A', '#C76BFF', '#8B6BFF', '#FF6FC0', '#3FB4FF', '#8F6BFF', '#39C6F4', '#FF70B8', '#8C66FF', '#FFA06B', '#FF5FA8'];
     var STOCK = ['#1FD6B8', '#FF8A5C', '#5C9DFF', '#FFC93F', '#FF6396', '#9D80FF', '#38D8F6', '#FF6B60', '#5581FF', '#A9E54C', '#E36FF4', '#33DFA2'].map(lin);
-    var warm = WARM.map(lin), cool = COOL.map(lin), night = false, dye = 0, dyed = [1, 1, 1], picked = -1, moves = null, heart = { dir: 1, pace: 1 };
+    var warm = WARM.map(lin), cool = COOL.map(lin), night = false, dye = 0, dyed = [1, 1, 1], picked = -1, moves = null, pull = null, heart = { dir: 1, pace: 1 };
     function blend(list, t) { t = Math.max(0, Math.min(list.length - 1.001, t)); var k = Math.floor(t), f = t - k; return [0, 1, 2].map(function (d) { var c = list[k][d] + (list[k + 1][d] - list[k][d]) * f; return c + (dyed[d] - c) * dye * .92; }); }
     function tone(i) { return [blend(warm, i / (N - 1) * 11), blend(cool, i / (N - 1) * 11)]; }
     var beats = [0, 4, 8, 12, 16, 20].map(function (x) { return { x: x }; });
@@ -780,7 +797,7 @@
       gl.uniform1f(u.uTime, time); gl.uniform1f(u.uUnit, U); gl.uniform1f(u.uPx, dpr); gl.uniform1f(u.uEdge, narrow ? edge : mix(edge, -400, act.e)); gl.uniform1f(u.uTravel, narrow ? scrollY : travel());
       gl.uniform1f(u.uFront, front ? 1 : 0); gl.uniform1f(u.uBurst, burst); gl.uniform3f(u.uBox, act.e && !narrow ? act.x : midX, narrow ? 0 : win[1], H); gl.uniform1i(u.uMode, narrow ? 1 : 0);
       gl.uniform3f(u.uMouse, mouse.x, mouse.y, mouse.on); gl.uniform3fv(u.uCoreA, t[0]); gl.uniform3fv(u.uCoreB, t[1]);
-      if (narrow && u.uSlots) { var s = new Float32Array(28); runs.forEach(function (r, k) { if (k < 7) { s[k * 4] = r.y; s[k * 4 + 1] = r.h; } }); gl.uniform4fv(u.uSlots, s); }
+      if (narrow && u.uSlots) { var s = new Float32Array(32); runs.forEach(function (r, k) { if (k < 8) { s[k * 4] = r.y; s[k * 4 + 1] = r.h; } }); gl.uniform4fv(u.uSlots, s); }
       gl.bindVertexArray(null); gl.drawArrays(gl.POINTS, 0, n);
     }
     function drawType(pass) {
@@ -799,7 +816,14 @@
         gl.drawArrays(gl.TRIANGLES, s.first, s.count);
       });
     }
-    var turnM = new Float32Array(9);
+    var turnM = new Float32Array(9), ball = { r: 0, x: 0, y: 0, z: 0, turn: new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]) };
+    function drawBall(pass) {
+      if (!ball.r || ball.y < win[1] - 200 || ball.y > win[1] + H + 200) return;
+      var u = use('ball', pass);
+      gl.uniform4f(u.uAt, ball.x, ball.y, ball.z, ball.r); gl.uniformMatrix3fv(u.uTurn, false, ball.turn);
+      gl.uniform1f(u.uWall, -U * 1.15); gl.uniform1f(u.uFade, 1e7);
+      gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.bindVertexArray(null); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+    }
     function quad() { gl.bindVertexArray(null); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     function resolve(to) { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, scene.fb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, to.fb); gl.blitFramebuffer(0, 0, scene.w, scene.h, 0, 0, to.w, to.h, gl.COLOR_BUFFER_BIT, gl.NEAREST); }
 
@@ -823,7 +847,7 @@
 
       gl.disable(gl.DEPTH_TEST);
       gl.bindFramebuffer(gl.FRAMEBUFFER, castA.fb); gl.viewport(0, 0, castA.w, castA.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
-      drawBones(0, 2); if (name) drawType(2);
+      drawBones(0, 2); if (name) drawType(2); drawBall(2);
       u = use('blur', 0); gl.uniform2f(u.uRes, castA.w, castA.h);
       gl.bindFramebuffer(gl.FRAMEBUFFER, castB.fb); bind(0, castA.tex, u.uCast); gl.uniform2f(u.uStep, 1 / castA.w, 0); quad();
       gl.bindFramebuffer(gl.FRAMEBUFFER, castA.fb); bind(0, castB.tex, u.uCast); gl.uniform2f(u.uStep, 0, 1 / castA.h); quad();
@@ -839,6 +863,7 @@
       gl.cullFace(FAR); drawBones(2);
       gl.disable(gl.CULL_FACE);
       if (name) drawType(0);
+      drawBall(0);
       drawCord();
       u = use('sky', 0); gl.uniform3fv(u.uFill, flat(fills.map(raw))); gl.uniform1fv(u.uSeam, new Float32Array(seams));
       gl.uniform1f(u.uTime, clock); gl.uniform1f(u.uAmp, phone ? 8 : 16); bind(0, castA.tex, u.uCast); bind(3, words2, u.uWords);
@@ -854,7 +879,7 @@
       resolve(still); bind(0, still.tex); gl.generateMipmap(gl.TEXTURE_2D);
 
       gl.bindFramebuffer(gl.FRAMEBUFFER, scene.fb); gl.viewport(0, 0, scene.w, scene.h);
-      gl.clear(gl.DEPTH_BUFFER_BIT); gl.colorMask(false, false, false, false); gl.disable(gl.CULL_FACE); if (name) drawType(0); gl.colorMask(true, true, true, true);
+      gl.clear(gl.DEPTH_BUFFER_BIT); gl.colorMask(false, false, false, false); gl.disable(gl.CULL_FACE); if (name) drawType(0); drawBall(0); gl.colorMask(true, true, true, true);
       gl.enable(gl.CULL_FACE); gl.cullFace(FAR); drawBones(0); gl.disable(gl.CULL_FACE);
       gl.enable(gl.BLEND); gl.depthMask(false);
       if (scan) { gl.disable(gl.DEPTH_TEST); drawBones(4); drawBones(5); drawBones(6); gl.enable(gl.DEPTH_TEST); }
@@ -905,7 +930,7 @@
       paint();
       if (running()) raf = requestAnimationFrame(frame);
     }
-    var calling, here = -1, runner = { x: 0, way: 1, left: 0, v: 13, spin: 0 };
+    var hum = null, calling, here = -1, runner = { x: 0, way: 1, left: 0, v: 13, spin: 0 };
     function step(dt, go) {
       letters.forEach(function (l, k) {
         var t = (intro - .1 - k * .045) / .95, h = Math.min(dt, .033);
@@ -924,7 +949,7 @@
       var i, want = picked >= 0 ? 1 : 0;
       if (picked >= 0) dyed = STOCK[picked];
       dye += (want - dye) * (go ? Math.min(1, dt * 5) : 1);
-      var m = moves && picked >= 0 ? moves[picked] : null;                         // impulses climb for a higher open and fall for a lower one
+      var m = pull !== null ? pull : moves && picked >= 0 ? moves[picked] : null;                         // impulses climb for a higher open and fall for a lower one
       heart.dir += ((m ? m > 0 ? -1 : 1 : 1) - heart.dir) * Math.min(1, dt * 4); heart.pace += ((m ? 1.2 + Math.min(Math.abs(m), 4) * .5 : .8) - heart.pace) * Math.min(1, dt * 3);
       if (!go) { twist.fill(0); slide.fill(0); tip.fill(0); turnBy.fill(0); flash.fill(0); burst = 0; }
       else {
@@ -1021,6 +1046,7 @@
       function let_go() {
         if (!from) return;
         if (from.far < 6) for (var i = 0, h = held; i < N; i++) { var d = i - h, f = Math.exp(-Math.abs(d) * .55); vslide[i] += (d < 0 ? -1 : d > 0 ? 1 : 0) * f * 5.5; vtwist[i] += f * 15; flash[i] += 1.3 * Math.exp(-Math.abs(d) * .8); burst = 1; }
+        if (from.far < 6 && hum) hum(held);
         held = -1; from = null;
       }
       area.addEventListener('pointerup', let_go);
@@ -1047,6 +1073,20 @@
         picked = k; clearTimeout(calling); calling = setTimeout(function () { picked = -1; }, 1300);
         runner.way = gap > 0 ? -1 : 1; runner.x = gap > 0 ? z + 2 : a - 2; runner.left = z - a + 5; runner.v = 13; runner.spin = right ? 40 : 0;
         if (right) burst = .8; else posed.forEach(function (p, n) { vslide[p.i] += n % 2 ? 5 : -5; vtwist[p.i] += n % 2 ? 6 : -6; });
+        stir(); wake();
+      },
+      ball: ball,
+      size: function () { return { unit: U, narrow: narrow, bones: posed }; },
+      serve: function () { if (paused) toggle(); return running(); },
+      onring: function (f) { hum = f; },
+      knock: function (i, push) {                                                  // one bone takes the hit and its neighbours ride it out
+        for (var k = Math.max(0, i - 3); k <= Math.min(N - 1, i + 3); k++) { var f = Math.exp(-Math.abs(k - i) * .7); vtwist[k] += push * f; vslide[k] += (k < i ? -1 : k > i ? 1 : 0) * f * 2.4; flash[k] += 1.5 * f * f; }
+        burst = Math.max(burst, .45); stir(); wake();
+      },
+      look: function () { stir(); wake(); },
+      feel: function (k, now, jolts) {                                             // the replay: k is the stock being followed, and every bone takes the knocks of one stock
+        picked = k; pull = k < 0 ? null : now;
+        if (jolts && running()) posed.forEach(function (p) { vtwist[p.i] += jolts[p.i % jolts.length] * 7; });
         stir(); wake();
       },
       xray: function () { ray = !ray; stir(); wake(); return ray; },
@@ -1128,7 +1168,10 @@
     var r = themeBtn.getBoundingClientRect();
     var x = r.left + r.width / 2, y = r.top + r.height / 2;
     var far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    document.startViewTransition(commit).ready.then(function () {
+    doc.classList.add('wiping');
+    var wipe = document.startViewTransition(commit);
+    wipe.finished.finally(function () { doc.classList.remove('wiping'); });
+    wipe.ready.then(function () {
       doc.animate(
         { clipPath: ['circle(0 at ' + x + 'px ' + y + 'px)', 'circle(' + far + 'px at ' + x + 'px ' + y + 'px)'] },
         { duration: 480, easing: 'cubic-bezier(.3,.8,.3,1)', pseudoElement: '::view-transition-new(root)' });
@@ -1193,6 +1236,256 @@
       if (i) spine.call(0, i === 1 ? 1 : -1, i === 2); else spine.cheer();
     });
   });
+
+  /* ---------------------------------------------------------
+     WEEKEND REPLAY: weekend.json holds eight weekends, newest first. In each, s[ticker] is
+     [forecast, how it opened, a price every half hour], in hundredths of a percent from
+     Friday's close, and sun is the half hour when Gapcast published.
+     --------------------------------------------------------- */
+  if ($('replay')) (function replay() {
+    var box = $('replay'), svg = $('rpChart'), bar = $('rpAt'), btn = $('rpPlay'), label = btn.querySelector('.txt'), week = $('rpWeek'), say = $('rpSay');
+    var radios = Array.prototype.slice.call(box.querySelectorAll('[name="stock"]')), stocks = radios.map(function (r) { return { t: r.value, name: r.nextSibling.textContent }; });
+    var data, w, pick = 3, at = 0, raf = 0, last = 0, rest = 0, n, W, H, R, lo, hi, step, L = 42;
+    var clock = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'long', hour: 'numeric', minute: '2-digit' });
+    function time(i) { return new Date(w.from + i * 18e5); }
+    function signed(v) { return (v < 0 ? '\u2212' : '+') + Math.abs(v).toFixed(2) + '%'; }
+    function way(v) { return Math.abs(v / 100).toFixed(2) + '% ' + (v < 0 ? 'lower' : 'higher'); }
+    function X(i) { return L + i / n * (W - R - L); }
+    function Y(v) { return 26 + (hi - v) / (hi - lo) * (H - 60); }
+    function price(s, i) { var p = w.s[s.t][2], k = Math.min(n - 1, Math.floor(i)); return p[k] + (p[k + 1] - p[k]) * (i - k); }
+
+    function build() {
+      var all = [], out = '';
+      n = Math.round((w.to - w.from) / 18e5); bar.max = n;
+      stocks.forEach(function (s) { all = all.concat(w.s[s.t][2], w.s[s.t][0], w.s[s.t][1]); });
+      lo = Math.min.apply(null, all); hi = Math.max.apply(null, all);
+      step = [100, 200, 500, 1000].filter(function (v) { return (hi - lo) / v < 7; })[0];
+      lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
+      W = svg.clientWidth; H = svg.clientHeight; R = W < 560 ? 26 : 40;
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      for (var v = lo; v <= hi; v += step) out += '<path class="' + (v ? 'grid' : 'zero') + '" d="M' + L + ' ' + Y(v) + 'H' + W + '"/><text x="0" y="' + (Y(v) + 5) + '">' + (v > 0 ? '+' : v ? '\u2212' : '') + Math.abs(v / 100) + '%</text>';
+      for (var i = 0, from = 0; i <= n; i++) {
+        var ends = i === n, name = clock.formatToParts(time(i - 1)).filter(function (p) { return p.type === 'weekday'; })[0].value;
+        if (i && (ends || clock.format(time(i)).indexOf(name) < 0)) {
+          if (!ends) out += '<path class="day" d="M' + X(i) + ' ' + (H - 30) + 'v8"/>';
+          out += '<text class="name" x="' + X((from + i) / 2) + '" y="' + (H - 8) + '">' + (W < 560 ? name.slice(0, 3) : name) + '</text>'; from = i;
+        }
+      }
+      out += '<path class="sun" d="M' + X(w.sun) + ' 14V' + (H - 34) + '"/><text class="name" x="' + X(w.sun) + '" y="10">forecast</text>';
+      out += '<clipPath id="rpClip"><rect y="0" width="0" height="' + H + '"/></clipPath><g clip-path="url(#rpClip)">';
+      stocks.forEach(function (s, k) { out += '<path class="line" data-k="' + k + '" d="M' + w.s[s.t][2].map(function (p, i) { return X(i).toFixed(1) + ' ' + Y(p).toFixed(1); }).join('L') + '"/>'; });
+      out += '<path class="said"/></g><path class="gap"/><path class="head"/>';
+      stocks.forEach(function (s, k) { out += '<circle class="tip-dot" data-k="' + k + '" r="3.5"/>'; });
+      stocks.forEach(function (s, k) { out += '<circle class="open" data-k="' + k + '" cx="' + (W - R / 2) + '" cy="' + Y(w.s[s.t][1]) + '" r="4"/>'; });
+      svg.innerHTML = out;
+      choose();
+    }
+    function choose() {                                                            // the one you follow is drawn last, on top of the rest
+      ['.line', '.tip-dot', '.open'].forEach(function (c) {
+        svg.querySelectorAll(c).forEach(function (x) { x.classList.toggle('on', +x.getAttribute('data-k') === pick); });
+        var on = svg.querySelector(c + '.on'), all = svg.querySelectorAll(c), end = all[all.length - 1];
+        if (on !== end) end.after(on);
+      });
+      svg.querySelectorAll('.tip-dot.on,.open.on').forEach(function (c) { c.setAttribute('r', 8); });
+      svg.querySelectorAll('.tip-dot:not(.on)').forEach(function (c) { c.setAttribute('r', 3.5); });
+      svg.querySelectorAll('.open:not(.on)').forEach(function (c) { c.setAttribute('r', 4); });
+      var s = w.s[stocks[pick].t];
+      svg.querySelector('.said').setAttribute('d', 'M' + X(w.sun) + ' ' + Y(s[0]) + 'H' + W);
+      svg.querySelector('.gap').setAttribute('d', 'M' + (W - R / 2) + ' ' + Y(s[0]) + 'V' + Y(s[1]));
+      $('rpName').textContent = stocks[pick].name;
+      draw();
+    }
+    function draw() {
+      var s = stocks[pick], r = w.s[s.t], done = at >= n, x = X(at);
+      svg.querySelector('#rpClip rect').setAttribute('width', done ? W : x);
+      svg.querySelector('.head').setAttribute('d', 'M' + x + ' 14V' + (H - 34));
+      svg.classList.toggle('done', done);
+      svg.querySelectorAll('.tip-dot').forEach(function (c) { c.setAttribute('cx', x); c.setAttribute('cy', Y(price(stocks[c.getAttribute('data-k')], at))); });
+      $('rpNow').textContent = signed((done ? r[1] : price(s, at)) / 100);
+      $('rpWhen').textContent = done ? 'Monday, 9:30 AM' : clock.format(time(Math.floor(at))).replace(/ (?=\d)/, ', ').replace(',,', ',');
+      bar.value = Math.floor(at);
+      bar.setAttribute('aria-valuetext', $('rpWhen').textContent + ', ' + s.name + ' ' + $('rpNow').textContent);
+      var hours = Math.ceil((n - at) / 2), right = stocks.filter(function (q) { return w.s[q.t][0] > 0 === w.s[q.t][1] > 0; }).length;
+      say.setAttribute('aria-live', done ? 'polite' : 'off');
+      say.textContent = done ? 'Gapcast said ' + way(r[0]) + ' and it opened ' + way(r[1]) + '. That weekend it called ' + right + ' of 12 directions right.' :
+        at < w.sun ? 'The next official price is ' + hours + ' hours away.' : 'Gapcast’s forecast is in. It expects ' + s.name + ' to open ' + way(r[0]) + '.';
+    }
+    function stop(text) { cancelAnimationFrame(raf); raf = 0; swapText(label, text); spine.feel(-1); }
+    function tick(now) {
+      raf = requestAnimationFrame(tick);
+      var dt = last ? Math.min(50, now - last) : 16, was = at; last = now;
+      if (rest > 0) { rest -= dt; return; }                                        // a beat for the forecast to land
+      at = Math.min(n, at + dt * n / 12500);
+      if (was < w.sun && at >= w.sun) { at = w.sun; rest = 900; }
+      draw();
+      spine.feel(pick, price(stocks[pick], at) / 100, stocks.map(function (s) { return (price(s, at) - price(s, was)) / 100; }));
+      if (at >= n) { var r = w.s[stocks[pick].t]; stop('Play it again'); spine.call(pick, r[1], r[0] > 0 === r[1] > 0); }
+    }
+    function go(i) { if (raf) stop('Play the weekend'); at = Math.max(0, Math.min(n, i)); if (label.textContent === 'Play it again') swapText(label, 'Play the weekend'); draw(); }
+
+    btn.addEventListener('click', function () {
+      if (raf) return stop('Keep playing');
+      if (at >= n) at = 0;
+      if (still()) { at = n; draw(); return; }
+      last = 0; rest = 0; swapText(label, 'Pause'); raf = requestAnimationFrame(tick);
+    });
+    bar.addEventListener('input', function () { go(+bar.value); });
+    var held = false;                                                              // the slider is the whole chart, so a finger can land anywhere on it
+    function drag(e) { var b = svg.getBoundingClientRect(), x = (e.clientX - b.left - L) / (W - R - L) * n; go(x); }
+    bar.addEventListener('pointerdown', function (e) { if (e.button) return; e.preventDefault(); bar.focus({ preventScroll: true }); held = true; bar.setPointerCapture(e.pointerId); drag(e); });
+    bar.addEventListener('pointermove', function (e) { if (held) drag(e); });
+    ['pointerup', 'pointercancel'].forEach(function (t) { bar.addEventListener(t, function () { held = false; }); });
+    radios.forEach(function (r, i) { r.addEventListener('change', function () { pick = i; choose(); }); });
+    week.addEventListener('change', function () { if (raf) stop('Play the weekend'); w = data[week.selectedIndex]; at = 0; swapText(label, 'Play the weekend'); build(); });
+
+    function load() {
+      fetch('weekend.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
+        var day = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'long', day: 'numeric' });
+        data = d; w = d[0];
+        d.forEach(function (x) { week.add(new Option((day.format(x.from) + ' to ' + day.format(x.to)).toLowerCase())); });
+        box.classList.add('ready'); build();
+        new ResizeObserver(function () { if (svg.clientWidth !== W) build(); }).observe(svg);
+      }).catch(function () { box.classList.add('failed'); say.textContent = 'The prices didn’t load. Reload the page to try again.'; });
+    }
+    if (!('IntersectionObserver' in window)) return load();
+    var near = new IntersectionObserver(function (e) { if (e.some(function (x) { return x.isIntersecting; })) { near.disconnect(); load(); } }, { rootMargin: '900px' });
+    near.observe(box);
+  })();
+
+  /* ---------------------------------------------------------
+     THE RALLY: tennis against the spine. The ball flies between a racket the visitor moves and
+     whichever vertebra is in its way. Beside the page the court runs left to right; where the
+     spine lies across the page it runs up and down. The notes stay off until someone asks.
+     --------------------------------------------------------- */
+  if ($('rally') && spine.ball) (function rally() {
+    var court = $('court'), racket = $('racket'), tally = $('tally'), say = $('rallySay'), serve = $('serve'), sound = $('sound'), ball = spine.ball;
+    var on = false, raf = 0, last = 0, hits = 0, best = 0, vx = 0, vy = 0, spot = .5, aim = .5, keys = 0, seen = false, box, S, from = 0, to = 1;
+    try { best = +localStorage.getItem('rally') || 0; } catch (e) {}
+
+    function measure() { var r = court.getBoundingClientRect(); S = spine.size(); box = { l: r.left, r: r.right, t: r.top + scrollY, b: r.bottom + scrollY }; ball.r = Math.max(19, S.unit * .155); }
+    function long() { return S.narrow ? racket.offsetWidth : racket.offsetHeight; }
+    function place() {                                                             // racket: spot is how far along its side it is, 0 to 1
+      var room = S.narrow ? box.r - box.l : box.b - box.t, a = Math.max(0, Math.min(room - long(), spot * room - long() / 2));
+      racket.style.transform = S.narrow ? 'translateX(' + a + 'px)' : 'translateY(' + a + 'px)';
+      return a + long() / 2;
+    }
+    function rest() {                                                              // waiting on the racket for the serve
+      measure(); var mid = place();
+      if (S.narrow) { ball.x = box.l + mid; ball.y = box.b - 50 - ball.r; } else { ball.x = box.l + 14 + ball.r; ball.y = box.t + mid; }
+      ball.z = 0; spine.look();
+    }
+    function roll(dt) {                                                            // turn about the axis square to the way it's going
+      var v = Math.hypot(vx, vy), a = v * dt / ball.r * .55, x = -vy / v, y = vx / v, c = Math.cos(a), s = Math.sin(a), k = 1 - c, m = ball.turn, o = Array.from(m), i;
+      for (i = 0; i < 9; i += 3) {
+        m[i] = (c + x * x * k) * o[i] + x * y * k * o[i + 1] + y * s * o[i + 2];
+        m[i + 1] = x * y * k * o[i] + (c + y * y * k) * o[i + 1] - x * s * o[i + 2];
+        m[i + 2] = -y * s * o[i] + x * s * o[i + 1] + c * o[i + 2];
+      }
+    }
+    function hit() {                                                               // the bone in the way, if the ball has reached it
+      var near = null, d = 1e9;
+      S.bones.forEach(function (p) {
+        if (S.narrow && (p.c[1] < box.t - 40 || p.c[1] > box.b)) return;
+        var e = Math.abs(S.narrow ? p.c[0] - ball.x : p.c[1] - ball.y); if (e < d) { d = e; near = p; }
+      });
+      if (!near) return null;
+      to = S.narrow ? near.c[1] + near.s * .52 : near.c[0] - near.s * .74;
+      return (S.narrow ? ball.y - ball.r <= to : ball.x + ball.r >= to) ? near : null;
+    }
+    function pace(turn) {                                                          // every return is a little faster and aimed somewhere new
+      var v = Math.min(S.narrow ? 780 : 1250, (S.narrow ? 440 : 760) + hits * (S.narrow ? 14 : 24)), a = Math.max(-.95, Math.min(.95, turn));
+      return [v * Math.cos(a), v * Math.sin(a)];
+    }
+    function tick(now) {
+      raf = requestAnimationFrame(tick);
+      var dt = Math.min(.034, last ? (now - last) / 1000 : .016); last = now;
+      S = spine.size();
+      if (keys) spot = aim = Math.max(0, Math.min(1, spot + keys * dt * 1.5)); else spot += (aim - spot) * Math.min(1, dt * 26);
+      var mid = place(), b, p;
+      ball.x += vx * dt; ball.y += vy * dt; roll(dt);
+      if (S.narrow) {
+        if (ball.x < ball.r && vx < 0 || ball.x > innerWidth - ball.r && vx > 0) vx = -vx;
+        if (vy < 0 && (b = hit())) { p = pace((ball.x - b.c[0]) / S.unit * .9 + (Math.random() - .5) * .8); vy = p[0]; vx = p[1]; ring(b.i); }
+        else if (vy > 0 && ball.y + ball.r >= box.b - 46 && ball.y < box.b - 20 && Math.abs(ball.x - box.l - mid) < long() / 2 + ball.r) { p = pace((ball.x - box.l - mid) / long() * 1.5); vy = -p[0]; vx = p[1]; swing(); }
+        else if (ball.y > box.b + 90) return over();
+      } else {
+        if (ball.y < box.t + ball.r && vy < 0 || ball.y > box.b - ball.r && vy > 0) vy = -vy;
+        if (vx > 0 && (b = hit())) { p = pace((ball.y - b.c[1]) / S.unit * .9 + (Math.random() - .5) * .8); vx = -p[0]; vy = p[1]; ring(b.i); }
+        else if (vx < 0 && ball.x - ball.r <= box.l + 12 && ball.x > box.l - 24 && Math.abs(ball.y - box.t - mid) < long() / 2 + ball.r) { p = pace((ball.y - box.t - mid) / long() * 1.5); vx = p[0]; vy = p[1]; swing(); }
+        else if (ball.x < -90) return over();
+      }
+      var start = S.narrow ? box.b - 46 : box.l + 12, f = Math.max(0, Math.min(1, ((S.narrow ? ball.y : ball.x) - start) / (to - start)));
+      ball.z = S.unit * 3.2 * f * (1 - f);                                         // it comes towards you in the middle of the court
+      spine.look();
+    }
+    function ring(i) {
+      spine.knock(i, (vx + vy > 0 ? 1 : -1) * 15); chime(i);
+      tally.textContent = ++hits;
+      tally.animate([{ transform: getComputedStyle(tally).transform + ' scale(1.09)' }, { transform: getComputedStyle(tally).transform }], { duration: 260, easing: OUT });
+      if (hits % 12 === 0) spine.cheer();
+    }
+    function swing() { bass(); racket.animate([{ filter: 'brightness(1.5)' }, { filter: 'none' }], { duration: 220 }); }
+    function over() {
+      stop();
+      var record = hits > best;
+      if (record) { best = hits; try { localStorage.setItem('rally', best); } catch (e) {} }
+      say.textContent = !hits ? 'That one got away. Serve again.' : 'That rally lasted ' + hits + '. ' + (record ? 'It’s your longest yet.' : 'Your longest is ' + best + '.');
+      rest();
+    }
+    function stop() { on = false; cancelAnimationFrame(raf); raf = 0; keys = 0; court.classList.remove('on'); swapText(serve.querySelector('.txt'), 'Serve'); }
+    serve.addEventListener('click', function () {
+      if (on) { stop(); rest(); return; }
+      if (!spine.serve()) return;
+      rest(); on = true; hits = 0; last = 0; tally.textContent = 0; court.classList.add('on');
+      var p = pace((Math.random() - .5) * .9); if (S.narrow) { vy = -p[0]; vx = p[1]; } else { vx = p[0]; vy = p[1]; }
+      swapText(serve.querySelector('.txt'), 'Stop'); swing();
+      raf = requestAnimationFrame(tick);
+      var r = court.getBoundingClientRect();
+      if (r.bottom > innerHeight || r.top < 60) court.scrollIntoView({ block: r.height > innerHeight - 70 ? 'end' : 'center', behavior: 'smooth' });
+    });
+
+    function follow(e) { if (!seen || !S) return; var r = court.getBoundingClientRect(); aim = Math.max(0, Math.min(1, S.narrow ? (e.clientX - r.left) / r.width : (e.clientY - r.top) / r.height)); if (!on) { spot = aim; rest(); } }
+    addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' && (on || court.contains(e.target))) follow(e); }, { passive: true });
+    ['pointerdown', 'pointermove'].forEach(function (t) { court.addEventListener(t, function (e) { if (e.pointerType !== 'mouse') follow(e); }, { passive: true }); });
+    addEventListener('keydown', function (e) {
+      var way = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[e.key];
+      if (on && way && !$('pal').open) { e.preventDefault(); keys = way; }
+    });
+    addEventListener('keyup', function (e) { if (/^Arrow/.test(e.key)) { keys = 0; aim = spot; } });
+
+    /* Sound: a struck bell for each bone, over a bass note that moves through four chords. */
+    var audio = null, out, loud = false, SCALE = [0, 2, 4, 7, 9], ROOTS = [0, -3, -7, -5];
+    function tone(f, at, length, gain, kind) {
+      var o = audio.createOscillator(), g = audio.createGain();
+      o.type = kind || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(gain, at + .004); g.gain.exponentialRampToValueAtTime(.0001, at + length);
+      o.connect(g); g.connect(out); o.start(at); o.stop(at + length + .05);
+    }
+    function chime(i) {
+      if (!loud) return;
+      var up = Math.max(0, 20 - i), f = 261.63 * Math.pow(2, (SCALE[up % 5] + 12 * Math.floor(up / 5)) / 12), t = audio.currentTime;
+      while (f > 1400) f /= 2;
+      tone(f, t, 1.9, .30); tone(f * 2.756, t, .5, .09); tone(f * 5.404, t, .16, .05);
+    }
+    function bass() { if (loud) tone(130.81 * Math.pow(2, ROOTS[Math.floor(hits / 4) % 4] / 12), audio.currentTime, .9, .26, 'triangle'); }
+    sound.addEventListener('click', function () {
+      loud = !loud;
+      if (loud && !audio) {
+        audio = new (window.AudioContext || window.webkitAudioContext)(); out = audio.createGain(); out.gain.value = .5;
+        var echo = audio.createDelay(1), back = audio.createGain(); echo.delayTime.value = .27; back.gain.value = .3;
+        out.connect(audio.destination); out.connect(echo); echo.connect(back); back.connect(echo); back.connect(audio.destination);
+      }
+      if (loud) { audio.resume(); chime(16); }
+      sound.setAttribute('aria-pressed', loud); swapText(sound.querySelector('.txt'), loud ? 'Turn the sound off' : 'Turn the sound on');
+    });
+    spine.onring(chime);                                                           // with the sound on, clicking the spine anywhere on the page plays it too
+
+    if (!matchMedia('(hover:hover)').matches) say.textContent = 'Slide your finger along the court to move the racket.';
+    new IntersectionObserver(function (e) {
+      seen = e[e.length - 1].isIntersecting;
+      if (seen) { if (!on) rest(); } else { if (on) stop(); ball.r = 0; }
+    }).observe(court);
+    addEventListener('resize', function () { if (on) stop(); if (seen) rest(); });
+  })();
 
   var homeItems = [];                             // what the home page adds to the search
   if ($('plot')) home();
@@ -1469,60 +1762,194 @@
     } else { loadLive(); }
 
     /* ---------------------------------------------------------
-       COURSEFLOW DEMO: tick a course before its prerequisites and it shakes
-       and says why. Finish all six and it celebrates.
+       COURSEFLOW: the author's own plan, joined by the prerequisites in CourseFlow's catalog.
+       Each course is [code, title, semester, height in its column, needs]. In needs, a comma
+       means "and" and a bar means "or". A failed course is retaken the next semester, and
+       everything after it moves only as far as it has to.
        --------------------------------------------------------- */
-    var planner = $('planner'), say = $('say');
-    var courses = Array.prototype.slice.call(planner.querySelectorAll('input'));
-    function missing(c) {
-      return (c.getAttribute('data-needs') || '').split(' ').filter(function (id) { return id && !$(id).checked; })
-        .map(function (id) { return $(id).getAttribute('data-code'); });
-    }
-    function paintCourses() {
-      courses.forEach(function (c) {
-        var gap = missing(c), card = c.closest('.course');
-        card.classList.toggle('locked', gap.length > 0);
-        swapText(card.querySelector('small'), gap.length ? 'Needs ' + gap.join(' and ') : c.getAttribute('data-name'));
+    (function () {
+      var PLAN = [
+        ['CICS 110', 'Foundations of Programming', 1, 2, ''], ['MATH 131', 'Calculus I', 1, 4, ''],
+        ['ENGLWRIT 112', 'College Writing', 2, 0, ''], ['CICS 160', 'Object-Oriented Programming', 2, 2, 'CICS 110'], ['MATH 132', 'Calculus II', 2, 4, 'MATH 131'],
+        ['COMPSCI 198C', 'Intro to C', 3, 1, 'CICS 160'], ['CICS 210', 'Data Structures', 3, 1.5, 'CICS 160'], ['COMPSCI 250', 'Introduction to Computation', 3, 3, 'CICS 160,MATH 132'], ['MATH 233', 'Multivariate Calculus', 3, 5, 'MATH 132'],
+        ['COMPSCI 220', 'Programming Methodology', 4, .5, 'CICS 210'], ['COMPSCI 230', 'Computer Systems Principles', 4, 1.5, 'CICS 210,COMPSCI 198C'], ['COMPSCI 240', 'Reasoning Under Uncertainty', 4, 3, 'CICS 210,MATH 132'], ['CICS 256', 'Physical Computing', 4, 4, 'CICS 210'],
+        ['CICS 305', 'Social Issues in Computing', 5, 0, 'ENGLWRIT 112,COMPSCI 220,COMPSCI 230,COMPSCI 240'], ['COMPSCI 345', 'Data Management', 5, 1.5, 'CICS 210'], ['COMPSCI 311', 'Algorithms', 5, 2.5, 'CICS 210,COMPSCI 250'], ['MATH 235', 'Linear Algebra', 5, 5, 'MATH 132'],
+        ['COMPSCI 326', 'Web Programming', 6, .5, 'COMPSCI 220'], ['COMPSCI 453', 'Computer Networks', 6, 1.5, 'COMPSCI 230|COMPSCI 377'], ['COMPSCI 383', 'Artificial Intelligence', 6, 3, 'CICS 210,COMPSCI 240'],
+        ['COMPSCI 320', 'Software Engineering', 7, 0, 'COMPSCI 220'], ['COMPSCI 377', 'Operating Systems', 7, 1.5, 'COMPSCI 230'], ['COMPSCI 445', 'Information Systems', 7, 2.2, 'COMPSCI 220,COMPSCI 311,COMPSCI 345'], ['COMPSCI 589', 'Machine Learning', 7, 3.5, 'COMPSCI 240'],
+        ['COMPSCI 426', 'Scalable Web Systems', 8, .3, 'COMPSCI 320|COMPSCI 326'], ['COMPSCI 532', 'Systems for Data Science', 8, 1.7, 'COMPSCI 377,COMPSCI 445'], ['COMPSCI 546', 'Information Retrieval', 8, 2.6, 'COMPSCI 320|COMPSCI 326,COMPSCI 383|COMPSCI 485'], ['COMPSCI 485', 'Applications of NLP', 8, 3.4, 'COMPSCI 220,COMPSCI 240']
+      ];
+      var map = $('map'), wires = $('wires'), say = $('mapSay'), reset = $('mapReset'), by = {}, edges = [], heads = [], raf = 0, spot = -1;
+      var all = PLAN.map(function (r, i) {
+        var c = by[r[0]] = { code: r[0], name: r[1], at: r[2], lane: r[3], failed: false, i: i, x: 0, y: 0, out: [], needs: r[4] ? r[4].split(',').map(function (g) { return g.split('|'); }) : [] };
+        c.node = el('button', 'node'); c.node.type = 'button';
+        c.node.appendChild(el('b', '', r[0].split(' ')[1])); c.node.appendChild(el('span', '', r[0].split(' ')[0].replace('ENGLWRIT', 'ENGLISH')));
+        map.appendChild(c.node);
+        return c;
       });
-    }
-    function tell(text, bad) { say.parentNode.classList.toggle('bad', !!bad); swapText(say, text); }
-    courses.forEach(function (c) {
-      c.addEventListener('change', function () {
-        var gap = missing(c), card = c.closest('.course'), code = c.getAttribute('data-code');
-        if (c.checked && gap.length) {
-          c.checked = false;
-          card.classList.add('wrong');
-          shake(card);
-          tell('You can’t take ' + code + ' yet. Finish ' + gap.join(' and ') + ' first.', true);
-          setTimeout(function () { card.classList.remove('wrong'); }, 1600);
-          return;
-        }
-        // Dropping a course also drops whatever depended on it.
-        if (!c.checked) for (var again = true; again;) {
+      all.forEach(function (c) {
+        c.needs = c.needs.map(function (g) { return g.map(function (k) { return by[k]; }); });
+        c.needs.forEach(function (g) { g.forEach(function (p) { p.out.push(c); edges.push({ a: p, b: c, path: wires.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path')) }); }); });
+      });
+      function solve() {                                                           // settles in as many passes as the longest chain
+        all.forEach(function (c) { c.now = c.at + c.failed; });
+        for (var again = true; again;) {
           again = false;
-          courses.forEach(function (x) { if (x.checked && missing(x).length) { x.checked = false; again = true; } });
+          all.forEach(function (c) {
+            var t = Math.max.apply(null, [c.at].concat(c.needs.map(function (g) { return Math.min.apply(null, g.map(function (p) { return p.now; })) + 1; }))) + c.failed;
+            if (t !== c.now) { c.now = t; again = true; }
+          });
         }
-        paintCourses();
-        var done = courses.filter(function (x) { return x.checked; }).length;
-        var open = courses.filter(function (x) { return !x.checked && !missing(x).length; }).length;
-        if (done === courses.length) { tell('That’s a valid plan. CourseFlow tracks prerequisites across all four years.'); confetti(planner); }
-        else tell(done + ' of 6 planned, and ' + open + (open === 1 ? ' more is open to you.' : ' more are open to you.'));
-      });
-    });
-    paintCourses();
+        return Math.max.apply(null, all.map(function (c) { return c.now; }));
+      }
+      function reach(c, up, seen) { (up ? [].concat.apply([], c.needs) : c.out).forEach(function (n) { if (seen.indexOf(n) < 0) { seen.push(n); reach(n, up, seen); } }); return seen; }
+      function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+      function names(l) { return l.length > 3 ? 'those ' + l.length + ' courses' : l.map(function (c) { return c.name; }).join(l.length > 2 ? ', ' : ' and ').replace(/, ([^,]*)$/, ' and $1'); }
 
-    /* The card leans towards the pointer, with the later semesters floating higher. */
-    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-      var tiltBox = planner.parentNode;
-      tiltBox.addEventListener('pointermove', function (e) {
-        if (still()) return;
-        var r = tiltBox.getBoundingClientRect();
-        var x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-        planner.classList.add('tilting');
-        planner.style.transform = 'rotateX(' + (-y * 7).toFixed(2) + 'deg) rotateY(' + (x * 8).toFixed(2) + 'deg)';
+      function place(jump) {
+        var ends = Math.max(8, solve()), W = map.clientWidth, wide = W >= 620, side = wide ? 0 : 58, H = wide ? 420 : ends * 88;
+        map.classList.toggle('wide', wide);
+        map.style.height = H + (wide ? 0 : 6) + 'px';
+        wires.setAttribute('viewBox', '0 0 ' + W + ' ' + (H + (wide ? 0 : 6)));
+        for (var t = 1; t <= Math.max(ends, heads.length); t++) {
+          var h = heads[t - 1] || (heads[t - 1] = map.appendChild(el('p', 'term'))), col = all.filter(function (c) { return c.now === t; }).sort(function (a, b) { return a.lane - b.lane; });
+          h.hidden = t > ends;
+          h.innerHTML = '<b>' + (t % 2 ? 'Fall' : 'Spring') + '</b> year ' + Math.ceil(t / 2);
+          h.style.transform = wide ? 'translate(' + W / ends * (t - .5) + 'px,0) translateX(-50%)' : 'translate(0,' + (88 * (t - .5) - 20) + 'px)';
+          col.forEach(function (c, i) {
+            var off = i - (col.length - 1) / 2;
+            c.tx = wide ? W / ends * (t - .5) : side + (W - side) / 2 + off * Math.min(74, (W - side) / col.length);
+            c.ty = wide ? 52 + (H - 52) / 2 + off * Math.min(86, (H - 52) / col.length) : 88 * (t - .5);
+          });
+        }
+        all.forEach(function (c) { c.fx = c.x; c.fy = c.y; });
+        var from = performance.now(), wait = jump || still() ? 0 : 620;
+        cancelAnimationFrame(raf);
+        (function slide(now) {
+          var p = wait ? Math.min(1, (now - from) / wait) : 1, e = 1 - Math.pow(1 - p, 4);
+          all.forEach(function (c) { c.x = c.fx + (c.tx - c.fx) * e; c.y = c.fy + (c.ty - c.fy) * e; c.node.style.transform = 'translate(' + c.x.toFixed(1) + 'px,' + c.y.toFixed(1) + 'px) translate(-50%,-50%)'; });
+          edges.forEach(function (w) {
+            var a = w.a, b = w.b, m = wide ? (b.x - a.x) * .5 : (b.y - a.y) * .5;
+            w.path.setAttribute('d', wide ? 'M' + (a.x + 26) + ' ' + a.y + 'C' + (a.x + m) + ' ' + a.y + ' ' + (b.x - m) + ' ' + b.y + ' ' + (b.x - 26) + ' ' + b.y : 'M' + a.x + ' ' + (a.y + 23) + 'C' + a.x + ' ' + (a.y + m) + ' ' + b.x + ' ' + (b.y - m) + ' ' + b.x + ' ' + (b.y - 23));
+          });
+          if (p < 1) raf = requestAnimationFrame(slide);
+        })(from);
+        paint();
+      }
+      function moved(c) { return !c.failed && c.now > c.at; }
+      function paint() {
+        var c = all[spot], up = c ? reach(c, true, []) : [], down = c ? reach(c, false, []) : [], near = c ? up.concat(down, c) : [];
+        map.classList.toggle('tracing', !!c);
+        all.forEach(function (n) {
+          n.node.classList.toggle('failed', n.failed); n.node.classList.toggle('moved', moved(n)); n.node.classList.toggle('near', near.indexOf(n) >= 0);
+          n.node.setAttribute('aria-pressed', n.failed);
+          n.node.setAttribute('aria-label', n.name + ', ' + n.code + ', semester ' + n.now + (n.failed ? ', failed and retaken' : moved(n) ? ', pushed back' : ''));
+        });
+        edges.forEach(function (w) {
+          w.path.setAttribute('class', (w.a.failed || moved(w.a)) && moved(w.b) ? 'hit' : c && (down.concat(c).indexOf(w.a) >= 0 && down.indexOf(w.b) >= 0 || up.concat(c).indexOf(w.b) >= 0 && up.indexOf(w.a) >= 0) ? 'near' : '');
+        });
+        var bad = all.filter(function (n) { return n.failed; }), n = all.filter(moved).length, late = Math.max(8, solve()) - 8;
+        reset.hidden = !bad.length;
+        swapText(say, c && !c.failed ? c.name + (up.length ? ' needs ' + plural(up.length, 'course') + ' before it' : ' needs nothing before it') + (down.length ? ' and leads to ' + down.length + ' more.' : ', and nothing depends on it.') :
+          !bad.length ? 'Everything passes, and it fits in eight semesters.' :
+          'Failing ' + names(bad) + (n ? ' pushes back ' + plural(n, 'other course') : ' pushes back nothing else') + (late ? ', and graduation slips by ' + (late > 1 ? late + ' semesters.' : 'a semester.') : (n ? ', but' : ', so') + ' graduation holds.'));
+      }
+      function look(i) { spot = i; paint(); }
+      all.forEach(function (c, i) {
+        c.node.addEventListener('click', function () { c.failed = !c.failed; spot = -1; place(); if (c.failed) spine.call(i % 12, -1, false); });
+        c.node.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') look(i); });
+        c.node.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') look(-1); });
+        c.node.addEventListener('focus', function () { if (c.node.matches(':focus-visible')) look(i); });
+        c.node.addEventListener('blur', function () { look(-1); });
       });
-      tiltBox.addEventListener('pointerleave', function () { planner.classList.remove('tilting'); planner.style.transform = ''; });
-    }
+      reset.addEventListener('click', function () { all.forEach(function (c) { c.failed = false; }); all[0].node.focus({ preventScroll: true }); spot = -1; place(); });
+      place(true);
+      var was = map.clientWidth;
+      if ('ResizeObserver' in window) new ResizeObserver(function () { if (map.clientWidth !== was) { was = map.clientWidth; place(true); } }).observe(map);
+      window.addEventListener('load', function () { place(true); });
+    })();
+
+    /* ---------------------------------------------------------
+       CITATION CHECK: find the title in OpenAlex, then hold every name and year in the pasted
+       reference against the paper that turned up. What matches is underlined; what doesn't is struck out.
+       --------------------------------------------------------- */
+    (function () {
+      var form = $('cite'), box = $('citeIn'), go = $('citeGo'), proof = $('proof'), ask = 0;
+      function plain(s) { return s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&[a-z]+;/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim(); }
+      function guess(ref) {                                                        // the likeliest title: BibTeX, then quotes, then what follows the year, then the longest sentence
+        var m = ref.match(/\btitle\s*=\s*[{"]+([^}"]{6,})/i) || ref.match(/[“"]([^”"]{6,})[”"]/) || ref.match(/\((?:19|20)\d\d[a-z]?\)[.,:]?\s+([^.?!]{8,}[?!]?)/);
+        if (m) return m[1];
+        m = ref.match(/\b(?:19|20)\d\d[a-z]?\b[.,:]?\s+([^.?!]{8,}[?!]?)/);
+        if (m && plain(m[1]).split(' ').length > 2) return m[1];
+        var people = /^(?:(?:& |and )?\p{Lu}[\p{L}'’-]+,? (?:\p{Lu}\.?-?){1,3}(?:, |$| (?=&|and )))+$/u, letters = function (s) { return s.replace(/[^\p{L}]/gu, '').length; };
+        var parts = ref.split(/[.?!]\s+/).filter(function (s) { return !people.test(s) && !/\bet al\b|^\s*(in|proceedings|journal|arxiv|doi|https?)\b/i.test(s) && (s.match(/,/g) || []).length < 4; });
+        return parts.sort(function (a, b) { return letters(b) - letters(a); })[0] || ref;
+      }
+      function like(a, b) {                                                        // how much of two titles agrees, word by word and in order
+        a = plain(a).split(' '); b = plain(b).split(' ');
+        var row = new Array(b.length + 1).fill(0);
+        a.forEach(function (x) { var last = 0; b.forEach(function (y, j) { var keep = row[j + 1]; row[j + 1] = x === y ? last + 1 : Math.max(row[j + 1], row[j]); last = keep; }); });
+        return 2 * row[b.length] / (a.length + b.length);
+      }
+      function search(q) {
+        var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 12000);
+        return fetch('https://api.openalex.org/works?per-page=8&select=id,doi,display_name,publication_year,authorships,cited_by_count,is_retracted&' + q, { signal: ctl.signal })
+          .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) { return d.results || []; }).finally(function () { clearTimeout(t); });
+      }
+      /* Splits the reference into pieces and marks each name and year as right or wrong. */
+      function mark(ref, title, w) {
+        var at = ref.indexOf(title), head = ref.slice(0, at), tail = ref.slice(at + title.length), who = plain(w.authorships.map(function (a) { return a.author.display_name; }).join(' ')).split(' ');
+        var out = { parts: [], hits: 0, misses: 0, year: 0 };
+        function add(text, how) { out.parts.push([text, how]); }
+        function run(text, names) {
+          text.split(/(\b\d{4}\.\d{4,5}\b|\b(?:19|20)\d\d(?=[a-z]?\b)|[\p{L}][\p{L}'’-]+)/u).forEach(function (s, i) {
+            if (!(i % 2)) return add(s);
+            if (/^(19|20)\d\d$/.test(s)) { if (out.year) return add(s); out.year = +s; return add(s, Math.abs(+s - w.publication_year) < 2); }
+            if (!names || !/^\p{Lu}/u.test(s) || s.length < 3 || /^(And|The|Title|Author|Year)$/.test(s) || /^\d/.test(s)) return add(s);
+            var ok = plain(s).split(' ').every(function (x) { return who.indexOf(x) >= 0; });
+            out[ok ? 'hits' : 'misses']++; add(s, ok);
+          });
+        }
+        run(head, true); add(title, true); run(tail, false);
+        return out;
+      }
+      function show(title, parts, lines) {
+        proof.textContent = '';
+        proof.appendChild(el('p', 'verdict', title));
+        if (parts) {
+          var p = proof.appendChild(el('p', 'galley'));
+          parts.forEach(function (x) { p.appendChild(x[1] === undefined ? document.createTextNode(x[0]) : el(x[1] ? 'ins' : 'del', '', x[0])); });
+        }
+        lines.forEach(function (l) { var p = proof.appendChild(el('p')); l.forEach(function (x) { p.appendChild(typeof x === 'string' ? document.createTextNode(x) : x); }); });
+        if (!still()) proof.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: OUT });
+      }
+      function paper(w) {
+        var a = w.authorships.map(function (x) { return x.author.display_name; }), link = el('a', 'link', w.display_name);
+        link.href = /^https:\/\//.test(w.doi || '') ? w.doi : w.id; link.target = '_blank'; link.rel = 'noopener';
+        return [link, ', ' + (a[0] || 'no author listed') + (a.length > 2 ? ' and ' + (a.length - 1) + ' others' : a[1] ? ' and ' + a[1] : '') + ', ' + w.publication_year + '. Cited ' + w.cited_by_count.toLocaleString('en-US') + ' time' + (w.cited_by_count === 1 ? '' : 's') + '.'];
+      }
+      function check() {
+        var ref = box.value.replace(/\s+/g, ' ').trim(), title = guess(ref).trim(), words = plain(title), mine = ++ask;
+        if (words.split(' ').length < (title === ref ? 3 : 2)) return show('That’s too short to check.', null, [['Paste a whole reference, with its title.']]);
+        swapText(go.querySelector('.txt'), 'Checking'); proof.setAttribute('aria-busy', 'true');
+        var q = encodeURIComponent(words.split(' ').slice(0, 30).join(' '));
+        search('filter=title.search:' + q).then(function (r) { return r.some(function (w) { return like(title, w.display_name) > .84; }) ? r : search('search=' + q); }).then(function (r) {
+          if (mine !== ask) return;
+          var best = r.filter(function (w) { return w.display_name; }).map(function (w) { var m = mark(ref, title, w); return { w: w, m: m, s: like(title, w.display_name), k: (m.hits ? 2 : 0) + (m.year === w.publication_year ? 1 : 0) + Math.log10(1 + w.cited_by_count) / 10 }; })
+            .sort(function (a, b) { return Math.round((b.s - a.s) * 12) || b.k - a.k; })[0];
+          if (!best || best.s < .8) return show('No paper in the index has that title.', [[ref, false]], [['It may be made up, or too new or too obscure to be listed.']].concat(best && best.s > .3 ? [['The closest match is '].concat(paper(best.w))] : []));
+          var m = best.m, w = best.w, year = m.year && Math.abs(m.year - w.publication_year) > 1, off = m.misses && !m.hits, some = m.misses && m.hits;
+          var verdict = w.is_retracted ? 'The paper exists, but it was retracted.' : year && (off || some) ? 'The paper exists, but ' + (m.misses > 1 ? 'the names' : 'a name') + ' and the year are off.' : year ? 'The paper exists, but the year is off.' :
+            off ? 'The paper exists, but someone else wrote it.' : some ? 'The paper exists, but the author list is off.' : 'This one checks out.';
+          show(verdict, m.parts, [['The index has '].concat(paper(w))].concat(m.year && !year && m.year !== w.publication_year ? [['A year’s difference is normal when a preprint is published later.']] : []));
+          if (verdict === 'This one checks out.') spine.cheer(); else spine.call(ask % 12, -1, false);
+        }).catch(function () {
+          if (mine === ask) show('The index didn’t answer.', null, [['Check your connection, or wait a minute and try again.']]);
+        }).then(function () { if (mine === ask) { swapText(go.querySelector('.txt'), 'Check it'); proof.removeAttribute('aria-busy'); } });
+      }
+      form.addEventListener('submit', function (e) { e.preventDefault(); check(); });
+      box.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); check(); } });
+      form.querySelectorAll('[data-ref]').forEach(function (b) { b.addEventListener('click', function () { box.value = b.getAttribute('data-ref'); check(); }); });
+    })();
 
     /* --------------------------------------------------------- Course certificate stack */
     var deck = $('deck'), cover = deck.querySelector('.cover');

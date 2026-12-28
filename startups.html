@@ -52,6 +52,7 @@
 })();
 </script>
 
+<script type="speculationrules">{"prefetch":[{"urls":["./"],"eagerness":"moderate"}]}</script>
 <link rel="stylesheet" href="site.css" />
 </head>
 <body>
@@ -129,6 +130,36 @@
       <p class="sub">American stocks go about 65 hours without an official price every weekend. The news keeps coming, and most people find out what it cost them on Monday morning.</p>
       <p>Tokenized versions of the same stocks trade around the clock, so a weekend price does exist. It’s spread over several venues, though, and trading is thin enough that one odd trade can mislead you.</p>
     </div>
+  </div>
+  <div class="replay" id="replay" data-item="Weekend replay" data-more="Eight weekends of prices">
+    <h3>Watch a weekend happen</h3>
+    <p>These are half-hour prices from the market that never closes, measured from Friday’s close. Gapcast’s forecast lands on Sunday at 8 PM, and Monday settles it. All eight weekends are on its public record, including the ones it got wrong.</p>
+    <p class="reading"><span id="rpName">Alphabet</span> <b id="rpNow">+0.00%</b></p>
+    <div class="clock">
+      <button class="btn pri" id="rpPlay" type="button"><span class="txt">Play the weekend</span></button>
+      <p id="rpWhen">Friday, 4:00 PM</p>
+      <select id="rpWeek" aria-label="Weekend"></select>
+    </div>
+    <div class="reel" id="rpReel">
+      <svg id="rpChart" aria-hidden="true"></svg>
+      <input id="rpAt" type="range" min="0" max="131" value="0" aria-label="Time of the weekend" />
+    </div>
+    <p class="told" id="rpSay" aria-live="off"></p>
+    <fieldset class="stocks"><legend>Follow a stock</legend>
+        <label><input type="radio" name="stock" value="NVDA" /><span>Nvidia</span></label>
+        <label><input type="radio" name="stock" value="AAPL" /><span>Apple</span></label>
+        <label><input type="radio" name="stock" value="MSFT" /><span>Microsoft</span></label>
+        <label><input type="radio" name="stock" value="GOOGL" checked /><span>Alphabet</span></label>
+        <label><input type="radio" name="stock" value="AMZN" /><span>Amazon</span></label>
+        <label><input type="radio" name="stock" value="META" /><span>Meta</span></label>
+        <label><input type="radio" name="stock" value="TSLA" /><span>Tesla</span></label>
+        <label><input type="radio" name="stock" value="AMD" /><span>AMD</span></label>
+        <label><input type="radio" name="stock" value="PLTR" /><span>Palantir</span></label>
+        <label><input type="radio" name="stock" value="NFLX" /><span>Netflix</span></label>
+        <label><input type="radio" name="stock" value="COIN" /><span>Coinbase</span></label>
+        <label><input type="radio" name="stock" value="SP500" /><span>S&amp;P 500</span></label>
+    </fieldset>
+    <p class="spinekey">The glass spine is wired to it too. Each vertebra twists when its stock moves, and the light runs up or down with the one you’re following.</p>
   </div>
   <div class="row">
     <h3 class="meta"><b>What it does</b>Every Sunday night</h3>
