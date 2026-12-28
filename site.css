@@ -446,11 +446,11 @@ h4{font-weight:700;font-size:21px;line-height:1.3;letter-spacing:-.01em}
 .cite .note{margin-top:26px}
 @media (max-width:1020px){.split{grid-template-columns:1fr}}
 
-/* ============================================================ EXPERIENCE, BY PLACE */
+/* ============================================================ EXPERIENCE, BY JOB TITLE */
 .place{padding-top:34px;border-bottom:1px solid var(--line);scroll-margin-top:84px}
 .place:last-child{border-bottom:0}
-.where{font-weight:800;font-variation-settings:'wdth' 84;font-size:min(15.4vw,128px);line-height:1;letter-spacing:-.03em;margin-left:-.03em}
-@media (min-width:1100px){.where{font-size:min(9vw,128px)}}
+.role{font-weight:800;font-variation-settings:'wdth' 84;font-size:clamp(44px,6.4vw,96px);line-height:1;letter-spacing:-.03em;margin-left:-.03em}
+.body .org{color:var(--text);font-weight:700;font-variation-settings:'wdth' 92;font-size:24px;line-height:1.25;letter-spacing:-.015em}
 .place .row{padding:18px 0 38px}
 .bits{position:fixed;inset:0;z-index:80;pointer-events:none;overflow:hidden}
 .bits i{position:absolute;width:9px;height:9px;border-radius:2px;will-change:transform}
@@ -562,6 +562,19 @@ html:not(.gl) .under{display:none}
 .tags li{display:inline;border-radius:4px}
 .tags li:not(:last-child)::after{content:', '}
 #skills .row{padding:18px 0}
+/* Each logo is a variable in logos.css. On paper the names stay a plain list. */
+@media screen{
+  .tags{display:flex;flex-wrap:wrap;gap:12px 34px}
+  .tags li:not(:last-child)::after{content:none}
+  .tags .logo{padding-left:1.72em;background:var(--logo) 0 50%/1.36em 1.36em no-repeat}
+  #skills .row{align-items:baseline}
+  .certs .logo{grid-template-columns:46px minmax(0,1fr) auto;column-gap:20px;align-items:center}
+  .certs .logo::before{content:'';width:46px;height:46px;background:var(--logo) center/contain no-repeat}
+}
+@media screen and (max-width:640px){
+  .certs .logo{grid-template-columns:46px minmax(0,1fr);column-gap:16px}
+  .certs .logo::before{grid-row:1/3}
+}
 #skills .meta{font-size:17px;line-height:1.7;color:var(--faint)}
 
 .certs li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 28px;padding:13px 0;border-bottom:1px solid var(--line);border-radius:2px}
@@ -585,6 +598,7 @@ html:not(.gl) .under{display:none}
 }
 .cover b{font-weight:700;font-size:22px;line-height:1.3;letter-spacing:-.01em;position:relative}
 .cover span{position:relative;font-size:16px;color:#E2F4F1}
+.cover svg{position:absolute;right:24px;top:50%;width:46px;transform:translateY(-50%)}
 .deck:hover{--peek:13px}
 .deck:hover .cover{transform:translateY(-3px)}
 .deck.open{height:calc(104px + 9*42px)}
@@ -824,7 +838,7 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
   @page{margin:14mm}
   :root,[data-theme="dark"]{--bg:#fff;--surface:#fff;--text:#000;--dim:#222;--faint:#444;--line:#ccc;--line-strong:#888;--accent:#0A766B;color-scheme:light}
   [data-zone]{--bg:#fff!important;--surface:#fff!important;--text:#000!important;--dim:#222!important;--faint:#444!important;--accent:#0A766B!important}
-  .stage,.form,.grip,.calm,.bar,.skip,.hash,.toast,.pal,.actions,.chart details,blockquote,.live,.duel,.replay,.rally,.under,:is(.degree,.cite),.plus,.heart,.row:has(.tongues) .meta,.cover .txt{display:none!important}
+  .stage,.form,.grip,.calm,.bar,.skip,.hash,.toast,.pal,.actions,.chart details,blockquote,.live,.duel,.replay,.rally,.under,:is(.degree,.cite),.plus,.heart,.row:has(.tongues) .meta,.cover :is(.txt,svg){display:none!important}
   .cover{padding:0!important;background:none!important}
   .deck{height:auto!important} .deck li,.cover{position:static;height:auto;transform:none!important;border:0;background:none;color:#000;padding:0}
   html,body,main [data-zone]{background:#fff!important}
@@ -834,7 +848,7 @@ dialog.pal::backdrop{background:rgba(8,18,22,.55)}
   .gl .sec{padding:14pt 0 0}
   .hero{padding:0 0 10pt} h1{font-size:30pt;color:#000!important} .lede,.contact p{font-size:11pt}
   .hero-grid{margin-top:10pt}
-  .sec{padding:14pt 0 0} h2{font-size:15pt} h3{font-size:12pt} .feature h3{font-size:18pt} .mail{font-size:14pt}
+  .sec{padding:14pt 0 0} h2{font-size:15pt} h3{font-size:12pt} .feature h3{font-size:18pt} .role{font-size:12pt;margin:0} .body .org{font-size:10.5pt} .mail{font-size:14pt}
   .row,.feature{padding:8pt 0} .row{break-inside:avoid} .shead{break-after:avoid}
   h1 *,h1{animation:none!important;transform:none!important;clip-path:none!important}
 }
