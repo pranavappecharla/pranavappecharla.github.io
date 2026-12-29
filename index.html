@@ -147,22 +147,31 @@
   <div class="form" aria-hidden="true"></div>
   <div class="shead" id="work"><h2 id="h-projects">Projects</h2><a class="hash" href="#projects" data-copy aria-label="Copy link to Projects">#</a></div>
 
-  <article class="feature" data-item="Gapcast" data-more="Python, GitHub Actions, Vercel">
+  <nav class="jump" aria-label="Projects on this page">
+    <a href="#gapcast">Gapcast</a><a href="#pulsespec">PulseSpec</a><a href="#git-skim">git-skim</a><a href="#tool-agent">tool-agent</a><a href="#courseflow">CourseFlow</a><a href="#paper">Detecting the Undetectable</a>
+  </nav>
+
+  <article class="feature" id="gapcast" data-item="Gapcast" data-more="Python, GitHub Actions, Vercel">
     <div class="fhead"><h3>Gapcast</h3><p>2026, early preview</p></div>
     <div class="split">
       <div class="body">
         <p class="sub">Forecasts where big American stocks will open on Monday, using the prices people pay for them over the weekend.</p>
-        <ul>
-          <li>Collects weekend prices of tokenized stocks every 30 minutes with an automated GitHub Actions pipeline.</li>
-          <li>Scores every Sunday 8 PM forecast against Monday’s opening price. It gets the direction right <span data-live="dir">69%</span> of the time.</li>
-          <li>Feeds a live forecast page, a data API and a product site with a working waitlist.</li>
-        </ul>
         <ul class="tags stack" aria-label="Built with"><li class="logo python">Python</li><li class="logo ghactions">GitHub Actions</li><li class="logo vercel">Vercel</li></ul>
         <div class="links">
-          <a class="link roll" href="https://gapcast-site.vercel.app/forecast" target="_blank" rel="noopener">See the live forecast</a>
+          <a class="link roll" href="https://gapcast-site.vercel.app/forecast" target="_blank" rel="noopener">Live forecast</a>
           <a class="link roll" href="https://gapcast-site.vercel.app" target="_blank" rel="noopener">Product site</a>
+          <a class="link roll" href="https://gapcast-site.vercel.app/api/forecast" target="_blank" rel="noopener">Data (JSON)</a>
           <a class="link roll" href="startups.html">About Fifth Span</a>
         </div>
+        <p>The stock market closes on Friday afternoon and stays shut for about 65 hours while the news keeps coming. Tokenized versions of big stocks trade the whole time, so the weekend has a price, and Gapcast reads it.</p>
+        <ul>
+          <li>A GitHub Actions pipeline collects weekend prices of tokenized stocks every 30 minutes, for 11 large American stocks and the S&amp;P 500. Prices come from Hyperliquid and Yahoo Finance.</li>
+          <li>Every Sunday 8 PM forecast is scored against Monday’s opening price, and the misses are published along with the hits.</li>
+          <li>Over <span data-live="weekends">31</span> weekends it came about <span data-live="closer">20%</span> closer than guessing no change, and it got the direction right <span data-live="dir">69%</span> of the time.</li>
+          <li>Only the Sunday-night reading counts. A reading taken just before the open looks far better, but pre-market trading has shown most of the gap by then.</li>
+          <li>It feeds a live forecast page, a public JSON API and a product site with a working waitlist. The chart on this page reads that API.</li>
+          <li>Today’s forecast is the weekend price itself. A model that filters out thin trading and odd spikes comes next.</li>
+        </ul>
       </div>
       <figure class="chart">
         <figcaption>
@@ -225,21 +234,26 @@
     </div>
     </details>
   </article>
-  <article class="feature" data-item="PulseSpec" data-more="JavaScript, Three.js, Cloudflare Workers">
+  <article class="feature" id="pulsespec" data-item="PulseSpec" data-more="JavaScript, Three.js, Cloudflare Workers, SQLite, Playwright, esbuild, GitHub Actions">
     <div class="fhead"><h3>PulseSpec</h3><p>2026, in development</p></div>
     <div class="split">
       <div class="body">
         <p class="sub">Compares batteries for AI data centers by replaying the power swings they would have to absorb.</p>
-        <ul>
-          <li>Runs a simulated minute of a data center’s power demand against two batteries, and shows the second when one of them falls short.</li>
-          <li>Checks a supplier’s test recording second by second.</li>
-          <li>I build the software. My co-founder, a mechanical engineering student at UMass, works on the physical side.</li>
-        </ul>
-        <ul class="tags stack" aria-label="Built with"><li class="logo javascript">JavaScript</li><li class="logo three">Three.js</li><li class="logo cloudflare">Cloudflare Workers</li></ul>
+        <ul class="tags stack" aria-label="Built with"><li class="logo javascript">JavaScript</li><li class="logo three">Three.js</li><li class="logo cloudflare">Cloudflare Workers</li><li class="logo sqlite">SQLite</li><li class="logo playwright">Playwright</li><li>esbuild</li><li class="logo ghactions">GitHub Actions</li></ul>
         <div class="links">
           <a class="link roll" href="https://fifthspan.com/flow#guide" target="_blank" rel="noopener">Try the guided run</a>
-          <a class="link roll" href="startups.html#pulsespec">See how it works</a>
+          <a class="link roll" href="https://fifthspan.com/tools" target="_blank" rel="noopener">All six tools</a>
+          <a class="link roll" href="startups.html#pulsespec">How it works</a>
         </div>
+        <p>While models train, an AI data center’s power demand swings by megawatts from one second to the next, and a battery has to absorb the difference. PulseSpec shows how a given battery copes, free and in the browser.</p>
+        <ul>
+          <li>It has six browser tools. The main one runs a simulated minute of power demand against two batteries and shows the second when one falls short.</li>
+          <li>Another checks a supplier’s test recording second by second, and says when the record is too short to prove the claim.</li>
+          <li>The campus and the battery are 3D models in Three.js, with keyboard controls and a still picture for browsers without 3D.</li>
+          <li>Accounts use passkeys, with no password and no email address. The server is a Cloudflare Worker with SQLite, and the sign-in check uses the Web Crypto API with no auth library.</li>
+          <li>Every push runs 100 unit tests, Playwright on desktop Chrome, a Pixel 7 and an iPhone 15 profile, accessibility checks and Lighthouse budgets.</li>
+          <li>I build the software. My co-founder, a mechanical engineering student at UMass, works on the physical side.</li>
+        </ul>
       </div>
       <!-- The same example as on the Fifth Span page. -->
       <figure class="minute">
@@ -256,22 +270,102 @@
       </figure>
     </div>
   </article>
-  <!-- Links to the GitHub profile on purpose. Point it at the CourseFlow repo or its
-       GitHub Pages URL once you want people landing there directly. -->
-  <article class="feature" data-item="CourseFlow" data-more="JavaScript, HTML, CSS, JSON, GitHub Pages">
+  <!-- Facts and the sample output come from the README at github.com/pranavappecharla/git-skim. -->
+  <article class="feature" id="git-skim" data-item="git-skim" data-more="Go, Git, GitHub Actions">
+    <div class="fhead"><h3>git-skim</h3><p>2026, version 0.2</p></div>
+    <div class="split">
+      <div class="body">
+        <p class="sub">A git diff that shows only the lines you need to read.</p>
+        <ul class="tags stack" aria-label="Built with"><li class="logo golang">Go</li><li class="logo git">Git</li><li class="logo ghactions">GitHub Actions</li></ul>
+        <div class="links">
+          <a class="link roll" href="https://github.com/pranavappecharla/git-skim" target="_blank" rel="noopener">Source code</a>
+          <a class="link roll" href="https://github.com/pranavappecharla/git-skim/releases" target="_blank" rel="noopener">Releases</a>
+        </div>
+        <p>A big refactor can change thousands of lines when only a few hundred need a reviewer’s attention. git-skim hides the mechanical part, such as moved code, one rename repeated across many files and formatter-only changes, and lists each of those once with a count.</p>
+        <ul>
+          <li>It’s a command-line tool in Go. It takes the same arguments as git diff, so <span class="code">git skim</span> works in any repository.</li>
+          <li>It uses fixed rules and no AI, so the answer is the same every time and nothing leaves your machine.</li>
+          <li>Every changed line is either shown or counted in a skipped list with its location. When the tool is unsure, it shows the line.</li>
+          <li>On one Flask refactor it cut 2,975 changed lines to 348 to read.</li>
+          <li>I also measured it on 3,597 recent commits from six open-source projects. A typical commit has nothing to skip, and among changes of 100 lines or more, one in ten loses 45% or more.</li>
+          <li>It prints Markdown for a pull request comment or JSON for scripts. Tests run on GitHub Actions, and the releases page has prebuilt binaries.</li>
+        </ul>
+      </div>
+      <figure class="shell">
+        <figcaption>
+          <b>One Flask refactor: 2,975 changed lines, 348 to read.</b>
+          <span>What git skim prints for a public Flask commit, from the project’s README.</span>
+        </figcaption>
+        <pre class="code"><b>$ git skim show --stat 0ec7f71</b>
+0ec7f71 Split the App and Blueprint into Sansio and IO parts (pgjones, 2023-06-11)
+Read 348 of 2,975 changed lines. 2,627 lines skipped, listed at the end.
+
+read  changed
+   4        4  src/flask/__init__.py
+ 173    1,478  src/flask/app.py
+  86       91  src/flask/blueprints.py
+  59    1,290  src/flask/sansio/app.py
+   …</pre>
+      </figure>
+    </div>
+  </article>
+  <!-- Facts and the sample run come from the README at github.com/pranavappecharla/tool-agent. -->
+  <article class="feature" id="tool-agent" data-item="tool-agent" data-more="Python, pytest, GitHub Actions, OpenAI-compatible APIs">
+    <div class="fhead"><h3>tool-agent</h3><p>2026</p></div>
+    <div class="split">
+      <div class="body">
+        <p class="sub">A command-line AI agent in plain Python that decides which tools to call, runs them and answers with what it found.</p>
+        <ul class="tags stack" aria-label="Built with"><li class="logo python">Python</li><li class="logo pytest">pytest</li><li class="logo ghactions">GitHub Actions</li><li>OpenAI-compatible APIs</li></ul>
+        <div class="links">
+          <a class="link roll" href="https://github.com/pranavappecharla/tool-agent" target="_blank" rel="noopener">Source code</a>
+        </div>
+        <p>There’s no agent framework underneath. The loop is about 50 lines of Python and the model client is a single HTTP request, and it prints each tool call and result as it goes.</p>
+        <ul>
+          <li>The model gets the conversation and a JSON schema for every tool. When it asks for tools, the agent runs them, adds the results and asks again, for up to 8 steps.</li>
+          <li>Its tools cover arithmetic, stock quotes, web search, reading a page, Wikipedia summaries, the time in any timezone and notes saved to a local file.</li>
+          <li>The calculator parses the expression with Python’s <span class="code">ast</span> module, so it never calls <span class="code">eval()</span>.</li>
+          <li>It works with any OpenAI-compatible API, such as Gemini, Groq or a local Ollama model. When a model is slow or overloaded it retries with backoff, then switches to a fallback.</li>
+          <li>The tests run offline with no API key. A fake model replays scripted replies, and the web tools read saved HTML.</li>
+          <li>GitHub Actions runs the tests on every push. Memory between runs and a web interface are next.</li>
+        </ul>
+      </div>
+      <figure class="shell">
+        <figcaption>
+          <b>It chose a stock quote, then a calculator.</b>
+          <span>A run from the project’s README, with Gemini on December 29, 2026. The prices are from that day.</span>
+        </figcaption>
+        <pre class="code"><b>$ python main.py "What is NVDA trading at and what would 12 shares cost?"</b>
+-&gt; stock_quote({"symbol": "NVDA"})
+   {"symbol": "NVDA", "price": 141.85, "previous_close": 141.22, "change_percent": 0.45, "currency": "USD"}
+-&gt; calculator({"expression": "12 * 141.85"})
+   {"expression": "12 * 141.85", "result": 1702.2}
+According to the live stock quote:
+
+- NVDA is currently trading at $141.85 USD (+0.45% from previous close).
+- At this price, 12 shares would cost $1,702.20 USD (calculated as $141.85 × 12).</pre>
+      </figure>
+    </div>
+  </article>
+  <!-- The live app at pranavappecharla.github.io/courseflow/ shows a weekly class schedule with rooms,
+       so only the source is linked here. Add the app link if that’s wanted. -->
+  <article class="feature" id="courseflow" data-item="CourseFlow" data-more="JavaScript, HTML, CSS, JSON, GitHub Pages">
     <div class="fhead"><h3>CourseFlow</h3><p>2026</p></div>
     <div class="split">
       <div class="body">
-        <p class="sub">A degree planner that maps four years of computer science, semester by semester, and checks the plan as you change it.</p>
-        <ul>
-          <li>Tracks requirements and prerequisites in a single-file web app.</li>
-          <li>Exports and imports plans as JSON.</li>
-          <li>Each feature was tested in the browser before every release, and I reviewed all <span class="nb">AI-suggested</span> code.</li>
-        </ul>
+        <p class="sub">A degree planner that maps four years of computer science at UMass Amherst, semester by semester, and checks the plan as you change it.</p>
         <ul class="tags stack" aria-label="Built with"><li class="logo javascript">JavaScript</li><li class="logo html">HTML</li><li class="logo css">CSS</li><li class="logo json">JSON</li><li class="logo github">GitHub Pages</li></ul>
         <div class="links">
-          <a class="link roll" href="https://github.com/pranavappecharla" target="_blank" rel="noopener">Find it on GitHub</a>
+          <a class="link roll" href="https://github.com/pranavappecharla/courseflow" target="_blank" rel="noopener">Source code</a>
         </div>
+        <p>It holds my own plan for the B.S. in Computer Science, with every semester, the degree requirements and the prerequisite chains on one page.</p>
+        <ul>
+          <li>Drag a course to another semester and the whole plan is checked again, with an error for a prerequisite that’s missing or out of order and a warning when credits run thin.</li>
+          <li>It tracks the major and general education requirements against the plan, and draws the prerequisite chains to show what unlocks what.</li>
+          <li>There’s a GPA view with a target calculator, a course catalog you can filter by level and area, search on <span class="nb">Ctrl+K</span>, undo and three color themes.</li>
+          <li>Plans save in the browser and export or import as JSON. When the plan is updated, an older save keeps its grades and checkmarks.</li>
+          <li>It’s one HTML file of about 3,500 lines, with no build step and no libraries.</li>
+          <li>Each feature was tested in the browser before every release, and I reviewed all <span class="nb">AI-suggested</span> code.</li>
+        </ul>
       </div>
       <div class="degree" id="degree">
         <h4>My own degree plan, as CourseFlow links it</h4>
@@ -280,21 +374,25 @@
         <div class="ruling"><p role="status"><span id="mapSay">Everything passes, and it fits in eight semesters.</span></p><button class="btn" type="button" id="mapReset" hidden>Pass everything</button></div>
         <p class="note">It assumes every course runs every semester, and it leaves out credit limits.</p>
       </div>
+      </div>
     </div>
   </article>
   <!-- No link yet: add the arXiv URL here once the preprint exists. -->
-  <article class="feature" data-item="Detecting the Undetectable" data-more="Survey of LLM citation hallucinations, LaTeX, NLP">
+  <article class="feature" id="paper" data-item="Detecting the Undetectable" data-more="JavaScript, LaTeX, OpenAlex API">
     <div class="fhead"><h3>Detecting the Undetectable</h3><p>2026, 14-page draft</p></div>
     <div class="split">
       <div class="body">
-        <p class="sub">A comparative survey of methods for identifying and correcting LLM citation hallucinations.</p>
-        <ul>
-          <li>Compares fourteen sources, including the audits that measure the problem, seven ways to detect it and two ways to correct it.</li>
-          <li>One detector barely loses accuracy on citations from the wild, going from 96.6% to 94.9%, but its F1 score falls twelve points.</li>
-          <li>When one model could call a link checker while it wrote, its dead citation links fell from 16% to 0.6%.</li>
-          <li>It’s planned as an arXiv preprint (cs.CL). The checker on this page looks references up in OpenAlex.</li>
-        </ul>
+        <p class="sub">A comparative survey of methods for identifying and correcting LLM citation hallucinations, and why they fail in practice.</p>
         <ul class="tags stack" aria-label="Built with"><li class="logo javascript">JavaScript</li><li>LaTeX</li><li>OpenAlex API</li></ul>
+        <p>Language models can invent citations that look right, with plausible authors, a title and sometimes an identifier. Audits keep finding them in published papers, and a growing set of tools tries to catch them. This survey sets those tools side by side.</p>
+        <ul>
+          <li>It compares fourteen sources: the audits that measure the problem, seven ways to detect it and two ways to correct it.</li>
+          <li>It sorts the methods into six kinds of check, from whether a paper exists to whether it supports the claim it’s cited for.</li>
+          <li>It shows that the headline rates can’t be compared with each other. One widely quoted figure overstates fabrication nearly twentyfold, because most of what it counts are extraction errors.</li>
+          <li>One detector barely loses accuracy on citations from the wild, going from 96.6% to 94.9%, but its F1 score falls twelve points. The survey argues that’s mostly a base-rate effect, since fakes are far rarer in published papers than in benchmarks.</li>
+          <li>When one model could call a link checker while it wrote, its dead citation links fell from 16% to 0.6%.</li>
+          <li>Every citation in the draft was checked by hand against its arXiv or DOI record. It’s planned as an arXiv preprint (cs.CL).</li>
+        </ul>
       </div>
       <form class="cite" id="cite">
         <h4><label for="citeIn">Paste a reference and see if the paper exists</label></h4>
