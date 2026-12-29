@@ -6,7 +6,7 @@ Source code for my personal portfolio: a single self-contained `index.html` (plu
 
 ## What it shows
 
-- 💻 Projects, including [Gapcast](https://gapcast-site.vercel.app) and CourseFlow
+- 💻 Projects, including [Gapcast](https://gapcast-site.vercel.app), [git-skim](https://github.com/pranavappecharla/git-skim) and [tool-agent](https://github.com/pranavappecharla/tool-agent)
 - 📄 Research on large language models and citation hallucinations
 - ☁️ Cloud computing and cybersecurity certifications
 - 🎓 Experience, academic milestones and contact links

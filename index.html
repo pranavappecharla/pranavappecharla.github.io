@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
-<title>pranav appecharla: cs and ai at umass amherst</title>
+<title>Pranav Appecharla: CS and AI at UMass Amherst</title>
 <meta name="description" content="Computer science student at UMass Amherst, concentrating in AI. Co-founder of Fifth Span, which makes Gapcast and PulseSpec. Open to Summer 2027 software and AI internships anywhere." />
 <meta name="author" content="Sai Pranav Appecharla Venkata" />
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
@@ -107,11 +107,11 @@
 <main id="main" class="wrap">
 
 <header class="hero" data-zone="hero">
-  <h1><span class="w"><span style="--i:0">Pranav</span></span> <span class="w"><span style="--i:1">Appecharla</span></span></h1>
+  <h1 class="name"><span class="w"><span style="--i:0">Pranav</span></span> <span class="w"><span style="--i:1">Appecharla</span></span></h1>
   <div class="form" aria-hidden="true"></div>
   <div class="hero-grid">
     <div>
-      <p class="lede">I’m a first-year computer science student at UMass Amherst, concentrating in artificial intelligence. I take projects from idea to a working release. I also co-founded Fifth Span, which makes Gapcast, a forecaster for Monday’s stock opens, and PulseSpec, which compares batteries for AI data centers.</p>
+      <p class="lede">I’m a first-year computer science student at UMass Amherst, concentrating in artificial intelligence. I co-founded Fifth Span, which makes Gapcast, a forecaster for Monday’s stock opens, and PulseSpec, which compares batteries for AI data centers.</p>
       <div class="actions">
         <a class="btn pri" href="resume.pdf" target="_blank" rel="noopener">View résumé</a>
         <button class="btn copy-mail" type="button"><span class="swap" aria-hidden="true"><svg class="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.500V5a2 2 0 0 1 2-2h8.500A1.5 1.5 0 0 1 15 4.500V5"/></svg><svg class="i-ok tick" viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg></span><span class="txt" aria-live="polite">Copy email</span></button>
@@ -148,7 +148,7 @@
   <div class="shead" id="work"><h2 id="h-projects">Projects</h2><a class="hash" href="#projects" data-copy aria-label="Copy link to Projects">#</a></div>
 
   <nav class="jump" aria-label="Projects on this page">
-    <a href="#gapcast">Gapcast</a><a href="#pulsespec">PulseSpec</a><a href="#git-skim">git-skim</a><a href="#tool-agent">tool-agent</a><a href="#courseflow">CourseFlow</a><a href="#paper">Detecting the Undetectable</a>
+    <a href="#gapcast">Gapcast</a><a href="#pulsespec">PulseSpec</a><a href="#git-skim">git-skim</a><a href="#tool-agent">tool-agent</a><a href="#paper">Detecting the Undetectable</a>
   </nav>
 
   <article class="feature" id="gapcast" data-item="Gapcast" data-more="Python, GitHub Actions, Vercel">
@@ -156,6 +156,13 @@
     <div class="split">
       <div class="body">
         <p class="sub">Forecasts where big American stocks will open on Monday, using the prices people pay for them over the weekend.</p>
+        <ul>
+          <li>Covers 11 large American stocks and the S&amp;P 500</li>
+          <li>Collects new weekend prices every 30 minutes</li>
+          <li>About <span data-live="closer">20%</span> closer than guessing no change, over <span data-live="weekends">31</span> weekends</li>
+          <li>Scores every Sunday forecast in public, misses included</li>
+          <li>Live forecast page, public JSON API and waitlist</li>
+        </ul>
         <ul class="tags stack" aria-label="Built with"><li class="logo python">Python</li><li class="logo ghactions">GitHub Actions</li><li class="logo vercel">Vercel</li></ul>
         <div class="links">
           <a class="link roll" href="https://gapcast-site.vercel.app/forecast" target="_blank" rel="noopener">Live forecast</a>
@@ -163,15 +170,11 @@
           <a class="link roll" href="https://gapcast-site.vercel.app/api/forecast" target="_blank" rel="noopener">Data (JSON)</a>
           <a class="link roll" href="startups.html">About Fifth Span</a>
         </div>
-        <p>The stock market closes on Friday afternoon and stays shut for about 65 hours while the news keeps coming. Tokenized versions of big stocks trade the whole time, so the weekend has a price, and Gapcast reads it.</p>
-        <ul>
-          <li>A GitHub Actions pipeline collects weekend prices of tokenized stocks every 30 minutes, for 11 large American stocks and the S&amp;P 500. Prices come from Hyperliquid and Yahoo Finance.</li>
-          <li>Every Sunday 8 PM forecast is scored against Monday’s opening price, and the misses are published along with the hits.</li>
-          <li>Over <span data-live="weekends">31</span> weekends it came about <span data-live="closer">20%</span> closer than guessing no change, and it got the direction right <span data-live="dir">69%</span> of the time.</li>
-          <li>Only the Sunday-night reading counts. A reading taken just before the open looks far better, but pre-market trading has shown most of the gap by then.</li>
-          <li>It feeds a live forecast page, a public JSON API and a product site with a working waitlist. The chart on this page reads that API.</li>
-          <li>Today’s forecast is the weekend price itself. A model that filters out thin trading and odd spikes comes next.</li>
-        </ul>
+        <details class="more"><summary>More about Gapcast</summary>
+          <p>The stock market closes on Friday afternoon and stays shut for about 65 hours while the news keeps coming. Tokenized versions of big stocks trade the whole time, so the weekend has a price, and Gapcast reads it. Prices come from Hyperliquid and Yahoo Finance.</p>
+          <p>It has called the direction right <span data-live="dir">69%</span> of the time. Only the Sunday 8 PM reading counts. One taken just before the open looks far better, but pre-market trading has shown most of the gap by then.</p>
+          <p>Today’s forecast is the weekend price itself. A model that filters out thin trading and odd spikes comes next.</p>
+        </details>
       </div>
       <figure class="chart">
         <figcaption>
@@ -239,21 +242,25 @@
     <div class="split">
       <div class="body">
         <p class="sub">Compares batteries for AI data centers by replaying the power swings they would have to absorb.</p>
+        <ul>
+          <li>Six free tools that run in the browser</li>
+          <li>Replays a minute of power demand and shows when a battery falls short</li>
+          <li>Checks a supplier’s test recording second by second</li>
+          <li>3D models of the campus and battery, with keyboard controls</li>
+          <li>Passkey sign-in, with no password or email address</li>
+        </ul>
         <ul class="tags stack" aria-label="Built with"><li class="logo javascript">JavaScript</li><li class="logo three">Three.js</li><li class="logo cloudflare">Cloudflare Workers</li><li class="logo sqlite">SQLite</li><li class="logo playwright">Playwright</li><li>esbuild</li><li class="logo ghactions">GitHub Actions</li></ul>
         <div class="links">
           <a class="link roll" href="https://fifthspan.com/flow#guide" target="_blank" rel="noopener">Try the guided run</a>
           <a class="link roll" href="https://fifthspan.com/tools" target="_blank" rel="noopener">All six tools</a>
           <a class="link roll" href="startups.html#pulsespec">How it works</a>
         </div>
-        <p>While models train, an AI data center’s power demand swings by megawatts from one second to the next, and a battery has to absorb the difference. PulseSpec shows how a given battery copes, free and in the browser.</p>
-        <ul>
-          <li>It has six browser tools. The main one runs a simulated minute of power demand against two batteries and shows the second when one falls short.</li>
-          <li>Another checks a supplier’s test recording second by second, and says when the record is too short to prove the claim.</li>
-          <li>The campus and the battery are 3D models in Three.js, with keyboard controls and a still picture for browsers without 3D.</li>
-          <li>Accounts use passkeys, with no password and no email address. The server is a Cloudflare Worker with SQLite, and the sign-in check uses the Web Crypto API with no auth library.</li>
-          <li>Every push runs 100 unit tests, Playwright on desktop Chrome, a Pixel 7 and an iPhone 15 profile, accessibility checks and Lighthouse budgets.</li>
-          <li>I build the software. My co-founder, a mechanical engineering student at UMass, works on the physical side.</li>
-        </ul>
+        <details class="more"><summary>More about PulseSpec</summary>
+          <p>While models train, an AI data center’s power demand swings by megawatts from one second to the next, and a battery has to absorb the difference. PulseSpec shows how a given battery copes. It also says when a supplier’s recording is too short to prove the claim.</p>
+          <p>The server is a Cloudflare Worker with SQLite, and the sign-in check uses the Web Crypto API with no auth library. Browsers without 3D get a still picture.</p>
+          <p>Every push runs 100 unit tests, Playwright on desktop Chrome, a Pixel 7 and an iPhone 15 profile, accessibility checks and Lighthouse budgets.</p>
+          <p>I build the software. My co-founder, a mechanical engineering student at UMass, works on the physical side.</p>
+        </details>
       </div>
       <!-- The same example as on the Fifth Span page. -->
       <figure class="minute">
@@ -276,20 +283,23 @@
     <div class="split">
       <div class="body">
         <p class="sub">A git diff that shows only the lines you need to read.</p>
+        <ul>
+          <li>Hides moved code, repeated renames and formatter-only changes</li>
+          <li>Cut one Flask refactor from 2,975 changed lines to 348</li>
+          <li>Fixed rules and no AI, so the answer never varies</li>
+          <li>Counts every skipped line and says where it is</li>
+          <li>Takes the same arguments as <span class="code">git diff</span></li>
+        </ul>
         <ul class="tags stack" aria-label="Built with"><li class="logo golang">Go</li><li class="logo git">Git</li><li class="logo ghactions">GitHub Actions</li></ul>
         <div class="links">
           <a class="link roll" href="https://github.com/pranavappecharla/git-skim" target="_blank" rel="noopener">Source code</a>
           <a class="link roll" href="https://github.com/pranavappecharla/git-skim/releases" target="_blank" rel="noopener">Releases</a>
         </div>
-        <p>A big refactor can change thousands of lines when only a few hundred need a reviewer’s attention. git-skim hides the mechanical part, such as moved code, one rename repeated across many files and formatter-only changes, and lists each of those once with a count.</p>
-        <ul>
-          <li>It’s a command-line tool in Go. It takes the same arguments as git diff, so <span class="code">git skim</span> works in any repository.</li>
-          <li>It uses fixed rules and no AI, so the answer is the same every time and nothing leaves your machine.</li>
-          <li>Every changed line is either shown or counted in a skipped list with its location. When the tool is unsure, it shows the line.</li>
-          <li>On one Flask refactor it cut 2,975 changed lines to 348 to read.</li>
-          <li>I also measured it on 3,597 recent commits from six open-source projects. A typical commit has nothing to skip, and among changes of 100 lines or more, one in ten loses 45% or more.</li>
-          <li>It prints Markdown for a pull request comment or JSON for scripts. Tests run on GitHub Actions, and the releases page has prebuilt binaries.</li>
-        </ul>
+        <details class="more"><summary>More about git-skim</summary>
+          <p>A big refactor can change thousands of lines when only a few hundred need a reviewer’s attention. git-skim lists each mechanical change once with a count. When it’s unsure, it shows the line. Nothing leaves your machine.</p>
+          <p>I also measured it on 3,597 recent commits from six open-source projects. A typical commit has nothing to skip, and among changes of 100 lines or more, one in ten loses 45% or more.</p>
+          <p>It prints Markdown for a pull request comment or JSON for scripts. Tests run on GitHub Actions, and the releases page has builds for macOS, Linux and Windows.</p>
+        </details>
       </div>
       <figure class="shell">
         <figcaption>
@@ -314,20 +324,23 @@ read  changed
     <div class="fhead"><h3>tool-agent</h3><p>2026</p></div>
     <div class="split">
       <div class="body">
-        <p class="sub">A command-line AI agent in plain Python that decides which tools to call, runs them and answers with what it found.</p>
+        <p class="sub">A command-line AI agent in plain Python that picks which tools to call, runs them and answers with what it found.</p>
+        <ul>
+          <li>Agent loop in about 50 lines, with no framework</li>
+          <li>Eight tools, including stock quotes, web search and a calculator</li>
+          <li>Works with any OpenAI-compatible API, such as Gemini or Groq</li>
+          <li>Retries when a model is slow, then switches to a fallback</li>
+          <li>Tests run offline with no API key</li>
+        </ul>
         <ul class="tags stack" aria-label="Built with"><li class="logo python">Python</li><li class="logo pytest">pytest</li><li class="logo ghactions">GitHub Actions</li><li>OpenAI-compatible APIs</li></ul>
         <div class="links">
           <a class="link roll" href="https://github.com/pranavappecharla/tool-agent" target="_blank" rel="noopener">Source code</a>
         </div>
-        <p>There’s no agent framework underneath. The loop is about 50 lines of Python and the model client is a single HTTP request, and it prints each tool call and result as it goes.</p>
-        <ul>
-          <li>The model gets the conversation and a JSON schema for every tool. When it asks for tools, the agent runs them, adds the results and asks again, for up to 8 steps.</li>
-          <li>Its tools cover arithmetic, stock quotes, web search, reading a page, Wikipedia summaries, the time in any timezone and notes saved to a local file.</li>
-          <li>The calculator parses the expression with Python’s <span class="code">ast</span> module, so it never calls <span class="code">eval()</span>.</li>
-          <li>It works with any OpenAI-compatible API, such as Gemini, Groq or a local Ollama model. When a model is slow or overloaded it retries with backoff, then switches to a fallback.</li>
-          <li>The tests run offline with no API key. A fake model replays scripted replies, and the web tools read saved HTML.</li>
-          <li>GitHub Actions runs the tests on every push. Memory between runs and a web interface are next.</li>
-        </ul>
+        <details class="more"><summary>More about tool-agent</summary>
+          <p>The model gets the conversation and a JSON schema for every tool. When it asks for tools, the agent runs them, adds the results and asks again, for up to 8 steps. It prints each call and result as it goes.</p>
+          <p>The calculator parses the expression with Python’s <span class="code">ast</span> module, so it never calls <span class="code">eval()</span>. The other tools read web pages and Wikipedia summaries, give the time in any timezone and save notes to a local file.</p>
+          <p>In the tests, a fake model replays scripted replies and the web tools read saved HTML. GitHub Actions runs them on every push. Memory between runs and a web interface are next.</p>
+        </details>
       </div>
       <figure class="shell">
         <figcaption>
@@ -346,53 +359,25 @@ According to the live stock quote:
       </figure>
     </div>
   </article>
-  <!-- The live app at pranavappecharla.github.io/courseflow/ shows a weekly class schedule with rooms,
-       so only the source is linked here. Add the app link if that’s wanted. -->
-  <article class="feature" id="courseflow" data-item="CourseFlow" data-more="JavaScript, HTML, CSS, JSON, GitHub Pages">
-    <div class="fhead"><h3>CourseFlow</h3><p>2026</p></div>
-    <div class="split">
-      <div class="body">
-        <p class="sub">A degree planner that maps four years of computer science at UMass Amherst, semester by semester, and checks the plan as you change it.</p>
-        <ul class="tags stack" aria-label="Built with"><li class="logo javascript">JavaScript</li><li class="logo html">HTML</li><li class="logo css">CSS</li><li class="logo json">JSON</li><li class="logo github">GitHub Pages</li></ul>
-        <div class="links">
-          <a class="link roll" href="https://github.com/pranavappecharla/courseflow" target="_blank" rel="noopener">Source code</a>
-        </div>
-        <p>It holds my own plan for the B.S. in Computer Science, with every semester, the degree requirements and the prerequisite chains on one page.</p>
-        <ul>
-          <li>Drag a course to another semester and the whole plan is checked again, with an error for a prerequisite that’s missing or out of order and a warning when credits run thin.</li>
-          <li>It tracks the major and general education requirements against the plan, and draws the prerequisite chains to show what unlocks what.</li>
-          <li>There’s a GPA view with a target calculator, a course catalog you can filter by level and area, search on <span class="nb">Ctrl+K</span>, undo and three color themes.</li>
-          <li>Plans save in the browser and export or import as JSON. When the plan is updated, an older save keeps its grades and checkmarks.</li>
-          <li>It’s one HTML file of about 3,500 lines, with no build step and no libraries.</li>
-          <li>Each feature was tested in the browser before every release, and I reviewed all <span class="nb">AI-suggested</span> code.</li>
-        </ul>
-      </div>
-      <div class="degree" id="degree">
-        <h4>My own degree plan, as CourseFlow links it</h4>
-        <p>Pick a course to fail it, and the retake pushes back everything that depends on it.</p>
-        <div class="map" id="map" role="group" aria-label="Courses by semester"><svg id="wires" aria-hidden="true"></svg></div>
-        <div class="ruling"><p role="status"><span id="mapSay">Everything passes, and it fits in eight semesters.</span></p><button class="btn" type="button" id="mapReset" hidden>Pass everything</button></div>
-        <p class="note">It assumes every course runs every semester, and it leaves out credit limits.</p>
-      </div>
-      </div>
-    </div>
-  </article>
   <!-- No link yet: add the arXiv URL here once the preprint exists. -->
   <article class="feature" id="paper" data-item="Detecting the Undetectable" data-more="JavaScript, LaTeX, OpenAlex API">
     <div class="fhead"><h3>Detecting the Undetectable</h3><p>2026, 14-page draft</p></div>
     <div class="split">
       <div class="body">
-        <p class="sub">A comparative survey of methods for identifying and correcting LLM citation hallucinations, and why they fail in practice.</p>
-        <ul class="tags stack" aria-label="Built with"><li class="logo javascript">JavaScript</li><li>LaTeX</li><li>OpenAlex API</li></ul>
-        <p>Language models can invent citations that look right, with plausible authors, a title and sometimes an identifier. Audits keep finding them in published papers, and a growing set of tools tries to catch them. This survey sets those tools side by side.</p>
+        <p class="sub">A comparative survey of ways to catch and correct the citations that language models make up, and why they fail in practice.</p>
         <ul>
-          <li>It compares fourteen sources: the audits that measure the problem, seven ways to detect it and two ways to correct it.</li>
-          <li>It sorts the methods into six kinds of check, from whether a paper exists to whether it supports the claim it’s cited for.</li>
-          <li>It shows that the headline rates can’t be compared with each other. One widely quoted figure overstates fabrication nearly twentyfold, because most of what it counts are extraction errors.</li>
-          <li>One detector barely loses accuracy on citations from the wild, going from 96.6% to 94.9%, but its F1 score falls twelve points. The survey argues that’s mostly a base-rate effect, since fakes are far rarer in published papers than in benchmarks.</li>
-          <li>When one model could call a link checker while it wrote, its dead citation links fell from 16% to 0.6%.</li>
-          <li>Every citation in the draft was checked by hand against its arXiv or DOI record. It’s planned as an arXiv preprint (cs.CL).</li>
+          <li>Compares fourteen sources that measure, detect or correct the problem</li>
+          <li>Sorts the methods into six kinds of check</li>
+          <li>Finds that one widely quoted rate overstates fabrication nearly twentyfold</li>
+          <li>Traces one detector’s twelve-point score drop mostly to how rare fakes are</li>
+          <li>Every citation checked by hand against its arXiv or DOI record</li>
         </ul>
+        <ul class="tags stack" aria-label="Built with"><li class="logo javascript">JavaScript</li><li>LaTeX</li><li>OpenAlex API</li></ul>
+        <details class="more"><summary>More about the survey</summary>
+          <p>Language models can invent citations that look right, with plausible authors, a title and sometimes an identifier. Audits keep finding them in published papers, and a growing set of tools tries to catch them. This survey sets those tools side by side.</p>
+          <p>The inflated rate counts mostly extraction errors. The detector barely loses accuracy on citations from the wild, going from 96.6% to 94.9%, but its F1 score falls twelve points, because fakes are far rarer in published papers than in benchmarks.</p>
+          <p>When one model could call a link checker while it wrote, its dead citation links fell from 16% to 0.6%. The draft is planned as an arXiv preprint (cs.CL).</p>
+        </details>
       </div>
       <form class="cite" id="cite">
         <h4><label for="citeIn">Paste a reference and see if the paper exists</label></h4>
@@ -418,9 +403,9 @@ According to the live stock quote:
       <div class="body">
         <p class="org"><a class="link" href="startups.html">Fifth Span</a></p>
         <ul>
-          <li>Started an early-stage company with an engineering partner at UMass. I lead the software, AI and market data for both of its products.</li>
-          <li>Gapcast reads weekend prices of tokenized stocks to forecast Monday’s opening gap for 11 large American stocks and the S&amp;P 500. Over <span data-live="weekends">31</span> weekends it came about <span data-live="closer">20%</span> closer than guessing no change.</li>
-          <li>PulseSpec is a set of free browser simulators. They show how hard an AI data center’s power swings work its battery, so teams can compare designs and check a supplier’s test data.</li>
+          <li>Started an early-stage company with an engineering partner at UMass. I lead software, AI and market data for both products.</li>
+          <li>Gapcast forecasts Monday’s opening gap for 11 large American stocks and the S&amp;P 500. Over <span data-live="weekends">31</span> weekends it came about <span data-live="closer">20%</span> closer than guessing no change.</li>
+          <li>PulseSpec is a set of free browser simulators that show how hard an AI data center’s power swings work its battery.</li>
         </ul>
       </div>
     </div>
@@ -432,8 +417,8 @@ According to the live stock quote:
       <div class="body">
         <p class="org">YuvaIntern (Henry Harvin Education)</p>
         <ul>
-          <li>A mentor-guided winter internship with weekly assignments on cloud basics, storage and hosting.</li>
-          <li>Built and deployed a static website on GitHub Pages, with a written report each week leading up to a final project. <a class="link" href="https://pranavappecharla.github.io/yuvaintern-week2-site/" target="_blank" rel="noopener">See the site</a></li>
+          <li>Mentor-guided winter internship with weekly assignments on cloud basics, storage and hosting.</li>
+          <li>Built and deployed a static website on GitHub Pages, with a written report each week. <a class="link" href="https://pranavappecharla.github.io/yuvaintern-week2-site/" target="_blank" rel="noopener">See the site</a></li>
         </ul>
       </div>
     </div>
@@ -445,7 +430,7 @@ According to the live stock quote:
       <div class="body">
         <p class="org"><a class="link" href="https://summerschool.iitjammu.ac.in/" target="_blank" rel="noopener">IIT Jammu Executive Programs</a></p>
         <ul>
-          <li>Built and evaluated machine learning models in Python (NumPy, Pandas, <span class="nb">scikit-learn)</span> on multiple datasets, from cleaning the data to training and error analysis.</li>
+          <li>Built and evaluated machine learning models in Python with NumPy, Pandas and <span class="nb">scikit-learn,</span> from cleaning the data to error analysis.</li>
           <li>Presented results to IIT Jammu faculty, as one of a small group of students selected for the program.</li>
         </ul>
       </div>
@@ -578,7 +563,6 @@ According to the live stock quote:
       <p>These days most of that energy goes into AI. I’m concentrating in it at UMass, I build with it, and I’m writing a survey of the ways to catch and correct the citations that language models make up. The part that interests me most is the judgment around a model: what to ask it, when to trust it and when to check its work.</p>
       <p>Away from the keyboard I listen to a lot of music and follow the markets. I’ve invested over $4,000 of my own money in stocks, ETFs and mutual funds.</p>
       <p>I’m fluent in English and a native Telugu speaker. I also speak professional Hindi and A2 German.</p>
-      <p>This winter I’m in a four-week remote cloud computing internship with YuvaIntern and studying for three certification exams in January. I’m also co-founding <a class="link" href="startups.html">Fifth Span</a>, which has two products so far.</p>
     </div>
   </div>
 
