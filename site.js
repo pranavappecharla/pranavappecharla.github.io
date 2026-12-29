@@ -81,29 +81,6 @@
     node.animate([0, -7, 6, -5, 3, -1, 0].map(function (x) { return { transform: 'translateX(' + x + 'px)' }; }), { duration: 340, easing: 'ease-out' });
   }
 
-  function confetti(from) {
-    if (still()) return;
-    var box = from.getBoundingClientRect(), layer = document.createElement('div');
-    var colors = ['#0FA595', '#FF8A5C', '#4B8DF0', '#F2B632', '#E25877'];
-    layer.className = 'bits';
-    document.body.appendChild(layer);
-    for (var i = 0; i < 56; i++) {
-      var b = document.createElement('i'), side = i % 2 ? 1 : -1;
-      var out = side * (40 + Math.random() * 300), up = 130 + Math.random() * 230, spin = (Math.random() - .5) * 1100;
-      b.style.left = (box.left + box.width / 2) + 'px';
-      b.style.top = (box.top + box.height * .55) + 'px';
-      b.style.background = colors[i % colors.length];
-      if (i % 3 === 0) b.style.height = '5px';
-      if (i % 4 === 0) b.style.borderRadius = '50%';
-      layer.appendChild(b);
-      b.animate([
-        { transform: 'translate(0,0) rotate(0) scale(.4)', opacity: 1, easing: 'cubic-bezier(.12,.7,.35,1)' },
-        { transform: 'translate(' + out * .72 + 'px,' + -up + 'px) rotate(' + spin * .5 + 'deg)', opacity: 1, offset: .36, easing: 'cubic-bezier(.5,.05,.85,.6)' },
-        { transform: 'translate(' + out + 'px,' + (170 + Math.random() * 170) + 'px) rotate(' + spin + 'deg)', opacity: 0 }
-      ], { duration: 1300 + Math.random() * 600, delay: Math.random() * 70, fill: 'both' });
-    }
-    setTimeout(function () { layer.remove(); }, 2200);
-  }
 
   /* ---------------------------------------------------------
      SPINE
@@ -123,7 +100,7 @@
      sections keep their colors and the name is ordinary text.
      --------------------------------------------------------- */
   var spine = (function () {
-    var OVER = 120, TAU = Math.PI * 2, scn = $('scene'), hold = scn.firstElementChild;
+    var OVER = 120, TAU = Math.PI * 2;
     var stage = $('stage'), cv = $('sky'), main = $('main'), h1 = document.querySelector('h1'), bar = $('bar'), plusBox = $('plus'), calm = $('calm'), grip = $('grip');
     var zones = Array.prototype.slice.call(document.querySelectorAll('.hero,.sec'));
     var slots = Array.prototype.slice.call(document.querySelectorAll('.form'));
@@ -215,23 +192,6 @@
       'float w=(vP.x-uEye.x*1.9+vP.y*.55+uSheen)/uEye.z;float band=smoothstep(-.34,-.08,w)*smoothstep(.30,.02,w)+.45*smoothstep(.40,.46,w)*smoothstep(.62,.54,w);',
       'c+=band*face*uGloss*(.55+.45*s)*vec3(.45,1.,.9)*.36;',
       'o=vec4(finish(c),1.);}'].join('\n');
-
-    // A tennis ball. The seam on a unit sphere is x = cos\u00b3t, y = sin\u00b3t, z = \u221a3 sin t cos t, so z\u00b3 = 3\u221a3xy all along it.
-    var BALL_V = TOP + VIEW + PLACE + [
-      'uniform vec4 uAt;out vec2 vQ;',
-      'void main(){vQ=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;gl_Position=place(uAt.xyz+vec3(vQ*uAt.w,0.));}'].join('\n');
-    var BALL_F = TOP + FINISH + [
-      'in float vFade;in vec2 vQ;uniform int uPass;uniform vec3 uL;uniform float uNight;uniform mat3 uTurn;out vec4 o;',
-      'void main(){float d=length(vQ);if(uPass==2){if(d>1.)discard;o=vec4(clamp(vFade,0.,1.)*.8);return;}',
-      'vec3 N=vec3(vQ,sqrt(max(0.,1.-d*d))),l=N*uTurn;',
-      'float fuzz=sin(l.x*47.+sin(l.y*39.)*2.)*sin(l.y*53.+sin(l.z*41.)*2.)*sin(l.z*49.+sin(l.x*43.)*2.);',
-      'float a=1.-smoothstep(.955,.995,d+fuzz*.012);if(a<=0.)discard;',
-      'vec3 g=vec3(-5.196*l.y,-5.196*l.x,3.*l.z*l.z);float seam=1.-smoothstep(.045,.085,abs(l.z*l.z*l.z-5.196*l.x*l.y)/max(.4,length(g-l*dot(g,l))));',
-      'vec3 base=mix(vec3(.62,.80,.045)*(1.+.16*fuzz),vec3(.90,.93,.86),seam);',
-      'float lit=clamp((dot(N,uL)+.42)/1.42,0.,1.);',
-      'vec3 c=base*(mix(vec3(.34,.38,.36),vec3(.16,.18,.26),uNight)+lit*lit*vec3(1.02,.99,.92));',
-      'c+=mix(vec3(.10,.12,.10),vec3(.22,.18,.42),uNight)*pow(1.-N.z,2.6);',                 // the fuzz catches light at the rim
-      'o=vec4(finish(c),a);}'].join('\n');
 
     var BONE_V = TOP + VIEW + PLACE + [
       'layout(location=0) in vec3 a;layout(location=1) in vec3 n;uniform mat3 uM;uniform vec3 uC;centroid out vec3 vP,vN,vL;',
@@ -330,12 +290,10 @@
 
     var FULL_V = '#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,.99999,1.);}';
     var SKY_F = TOP + [
-      'uniform vec4 uWin;uniform vec2 uRes;uniform vec3 uFill[7];uniform float uSeam[6];uniform float uTime,uNight,uAmp;uniform sampler2D uCast,uWords;uniform vec4 uLine,uShow;uniform vec3 uInk;uniform vec2 uBox;out vec4 o;',
+      'uniform vec4 uWin;uniform vec2 uRes;uniform vec3 uFill[7];uniform float uSeam[6];uniform float uTime,uNight,uAmp;uniform sampler2D uCast;out vec4 o;',
       'void main(){vec2 q=gl_FragCoord.xy/uRes;vec2 p=vec2(q.x*uWin.z,uWin.y+(1.-q.y)*uWin.w);vec3 c=uFill[0];',
       'for(int k=0;k<6;k++){float y=uSeam[k]+sin(p.x*.0052+float(k)*2.-uTime*.5)*uAmp+sin(p.x*.013+uTime*.7)*uAmp*.3;c=mix(c,uFill[k+1],smoothstep(-.6,.6,p.y-y));}',
       // the two sentences: one either side of the spine, their letters shoved aside as it passes
-      'if(uShow.w>0.){float d=dot(p-uLine.xy,uLine.zw);vec2 g=p-uLine.zw*sign(d)*uShow.z*exp(-abs(d)/uShow.w),w=vec2(g.x/uWin.z,(g.y-uBox.x)/uBox.y);',
-      'if(w==clamp(w,0.,1.)){vec2 t=texture(uWords,w).rg;float k=d<0.?uShow.x:uShow.y;c=mix(c,uInk,k<.5?0.:k<1.5?t.r:t.g);}}',
       'vec3 s=texture(uCast,q).rgb;c=mix(c,c*c*mix(.62,.2,uNight),s*mix(.62,.8,uNight));o=vec4(c,1.);}'].join('\n');
     var BLUR_F = TOP + 'uniform sampler2D uCast;uniform vec2 uStep;uniform vec2 uRes;out vec4 o;' + [
       'void main(){vec2 q=gl_FragCoord.xy/uRes;vec3 s=vec3(0.);float t=0.;for(int i=-8;i<=8;i++){float w=exp(-float(i*i)/26.);s+=w*texture(uCast,q+uStep*float(i)).rgb;t+=w;}o=vec4(s/t,1.);}'].join('\n');
@@ -540,7 +498,7 @@
       } catch (e) { kinds.forEach(function (k) { cast(sculpt(k, .05)); }); }
     }
     function setup() {
-      program('type', LETTER_V, LETTER_F); program('bone', BONE_V, BONE_F); program('cord', CORD_V, CORD_F); program('dust', DUST_V, DUST_F); program('sky', FULL_V, SKY_F); program('blur', FULL_V, BLUR_F); program('copy', FULL_V, COPY_F); program('ball', BALL_V, BALL_F);
+      program('type', LETTER_V, LETTER_F); program('bone', BONE_V, BONE_F); program('cord', CORD_V, CORD_F); program('dust', DUST_V, DUST_F); program('sky', FULL_V, SKY_F); program('blur', FULL_V, BLUR_F); program('copy', FULL_V, COPY_F);
       halfFloat = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
       var grid = [], idx = [], i, j;
       for (j = 0; j < RINGS; j++) for (i = 0; i <= SIDES; i++) grid.push(j, i / SIDES);
@@ -563,7 +521,7 @@
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depthTex, 0);
       gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      scene = still = sharp = backs = castA = castB = words2 = null; bones = {}; ready = 0; pieces = false;
+      scene = still = sharp = backs = castA = castB = null; bones = {}; ready = 0; pieces = false;
       carve();
     }
 
@@ -622,47 +580,7 @@
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       }
       cv.style.width = W + 'px'; cv.style.height = H + 'px';
-      typeset();
       pieces = true;
-    }
-
-    /* ------------------------------------------------ The spine crosses the page, wiping from one sentence to the next */
-    var set = null, words2 = null, act = { p: -1, e: 0, k: 1, z: 0, tilt: 0, yaw: 0, line: [0, 0, 1, 0], show: [0, 1, 0, 1], run: null };
-    function typeset() {                                                           // both sentences in one picture: the first in red, the second in green
-      set = null;
-      if (getComputedStyle(hold).position !== 'sticky') return;
-      var r = scn.getBoundingClientRect(), box = hold.getBoundingClientRect(), c = document.createElement('canvas'), x = c.getContext('2d'), k = Math.min(dpr, 4096 / W);
-      set = { top: r.top + scrollY, h: box.height, run: r.height - box.height };
-      c.width = Math.round(W * k); c.height = Math.round(box.height * k);
-      x.fillRect(0, 0, c.width, c.height); x.scale(k, k); x.globalCompositeOperation = 'lighter';
-      Array.prototype.forEach.call(hold.children, function (p, n) {
-        var cs = getComputedStyle(p);
-        x.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; x.letterSpacing = cs.letterSpacing; x.fillStyle = n ? '#0f0' : '#f00';
-        var m = x.measureText('H'), up = m.fontBoundingBoxAscent, down = m.fontBoundingBoxDescent;
-        Array.prototype.forEach.call(p.querySelectorAll('span span'), function (w) { var b = w.getBoundingClientRect(); x.fillText(w.textContent.toLowerCase(), b.left, b.top - box.top + (b.height + up - down) / 2); });
-      });
-      if (!words2) words2 = texture(1, 1, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR);
-      gl.bindTexture(gl.TEXTURE_2D, words2); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, c);
-    }
-    function mix(a, b, t) { return a + (b - a) * t; }
-    function sweep() {                                                             // out to one side, back across to the other, then home
-      act.e = act.yaw = act.tilt = act.z = 0; act.k = 1; act.run = null;
-      if (!set) return;
-      var p = act.p, ih = innerHeight, mid = scrollY + ih / 2, a = ease((p + .17) / .47), b = ease((p - .44) / .34), c = narrow ? 0 : ease((p - .8) / .18);
-      var swing = Math.sin(Math.PI * a) - Math.sin(Math.PI * b) + .5 * Math.sin(Math.PI * c), n = narrow ? .3 : .55, at;
-      act.e = narrow ? +(a > 0 && b < 1) : a * (1 - c); act.k = 1 + n * act.e; act.z = D * (1 - 1 / act.k); act.tilt = (narrow ? .16 : .46) * swing;
-      var far = U * act.k, cos = Math.cos(act.tilt), sin = Math.sin(act.tilt);
-      if (narrow) {
-        at = mix(mix(ih + far * 1.7, -far * 1.7, a), ih + far * 1.7, b);
-        act.x = W / 2; act.y = eye[1] + (scrollY + at - eye[1]) / act.k; act.yaw = at / far;
-        if (act.e) act.run = { y: act.y, h: 400, at: 11, live: true };
-        act.line = [W / 2, scrollY + at, -sin, cos];
-      } else {
-        at = mix(mix(mix(midX, -far * 1.1, a), W + far * 1.2, b), midX, c);
-        act.x = eye[0] + (at - eye[0]) / act.k; act.y = eye[1] + (mid - eye[1]) / act.k; act.yaw = (at - midX) / far * .9;
-        act.line = [at, mid, cos, sin];
-      }
-      act.show = [p < .4 ? 0 : 2, p < .79 ? 1 : 2, far * .3 * Math.min(1, Math.abs(swing)), far * .8];
     }
 
     /* ------------------------------------------------ How every bone stands, this instant */
@@ -684,16 +602,12 @@
         o[0] = W / 2 + x; o[1] = r.y + U * .16 * Math.sin(b2 * 4 + r.at); o[2] = -U * .35 + U * .3 * Math.cos(b2 * 5 + r.at);
         o[3] = 1; o[4] = U * .16 * 4 / W * Math.cos(b2 * 4 + r.at); o[5] = -U * .3 * 5 / W * Math.sin(b2 * 5 + r.at);
       }
-      if (act.e && (!narrow || o.run.live)) {
-        var dx = o[0] - (narrow ? act.x : midX), dy = o[1] - (narrow ? act.y : scrollY + innerHeight / 2), cos = Math.cos(act.tilt), sin = Math.sin(act.tilt), vx = o[3], vy = o[4];
-        o[0] = act.x + dx * cos - dy * sin; o[1] = act.y + dx * sin + dy * cos; o[2] += act.z; o[3] = vx * cos - vy * sin; o[4] = vx * sin + vy * cos;
-      }
       return o;
     }
     var posed = [], o6 = [0, 0, 0, 0, 0, 0];
     function pose(top) {
       posed.length = 0;
-      (narrow ? runs.concat(act.run || []) : [null]).forEach(function (run, r) {
+      (narrow ? runs : [null]).forEach(function (run) {
         if (run && (run.y + run.h < top - 60 || run.y - run.h > top + H + 60)) return;
         o6.run = run;
         for (var i = 0; i < N; i++) {
@@ -703,7 +617,7 @@
           if (s <= 0) continue;
           // y of the bone runs along the line; yaw is everything that turns it on the cord
           var l = Math.hypot(o[3], o[4], o[5]), yx = o[3] / l, yy = o[4] / l, yz = o[5] / l;
-          var yaw = (narrow ? 4.7 : 5.25) + i * .15 + (narrow ? (run.y - scrollY) * .0016 : 3.5 * Math.min(1, scrollY / Math.max(1, docH - innerHeight))) + twist[i] + turnBy[i] + (!run || run.live ? act.yaw : 0) + .16 * Math.sin(time * .33 + i * .22) + (1 - g) * 3.4;
+          var yaw = (narrow ? 4.7 : 5.25) + i * .15 + (narrow ? (run.y - scrollY) * .0016 : 3.5 * Math.min(1, scrollY / Math.max(1, docH - innerHeight))) + twist[i] + turnBy[i] + .16 * Math.sin(time * .33 + i * .22) + (1 - g) * 3.4;
           var zx = narrow ? 0 : 0, rx, ry, rz, q;
           // a frame around that direction: z leans at the viewer, x completes it
           zx = -yx * yz; var zy = -yy * yz, zz = 1 - yz * yz; q = Math.hypot(zx, zy, zz); zx /= q; zy /= q; zz /= q;
@@ -712,7 +626,7 @@
           var Xx = rx * c - zx * n, Xy = ry * c - zy * n, Xz = rz * c - zz * n, Zx = rx * n + zx * c, Zy = ry * n + zy * c, Zz = rz * n + zz * c;
           var Yx = yx * tc + Zx * tn, Yy = yy * tc + Zy * tn, Yz = yz * tc + Zz * tn; Zx = Zx * tc - yx * tn; Zy = Zy * tc - yy * tn; Zz = Zz * tc - yz * tn;
           var p = { i: i, kind: BACK[i], m: new Float32Array([Xx * s, Xy * s, Xz * s, Yx * s, Yy * s, Yz * s, Zx * s, Zy * s, Zz * s]), s: s,
-            c: [o[0] + (1 - g) * U * (i % 2 ? 2.6 : narrow ? -2.6 : -.5), o[1] + (1 - g) * U * .6, o[2] + (1 - g) * 620], wall: -U * 1.15 + (!run || run.live ? act.z : 0), fade: narrow ? run.y + run.h * .62 : 1e7 };
+            c: [o[0] + (1 - g) * U * (i % 2 ? 2.6 : narrow ? -2.6 : -.5), o[1] + (1 - g) * U * .6, o[2] + (1 - g) * 620], wall: -U * 1.15, fade: narrow ? run.y + run.h * .62 : 1e7 };
           posed.push(p);
         }
       });
@@ -753,7 +667,7 @@
     function drawBones(kind, pass) {                                               // kind: 0 the front of the glass, 1 its back as data, 2 cores, 3 its back as light, 4 X-ray, 5 X-ray of the cores, 6 the mesh
       if (ready < 4 || !posed.length || !pass && (kind > 3 ? !scan : scan === 1)) return;
       var u = use('bone', pass || 0);
-      gl.uniform1i(u.uKind, Math.min(kind, 4)); gl.uniform1f(u.uWire, kind === 6 ? 1 : 0); gl.uniform1f(u.uUnit, U * act.k);
+      gl.uniform1i(u.uKind, Math.min(kind, 4)); gl.uniform1f(u.uWire, kind === 6 ? 1 : 0); gl.uniform1f(u.uUnit, U);
       gl.uniform1f(u.uScan, scan ? scan === 1 ? 1e7 : scrollY - 60 + (innerHeight + 120) * ease(scan) : -1e7); gl.uniform1f(u.uTime, time);
       gl.uniform3fv(u.uZone, zoneHue);
       gl.uniform4f(u.uSpin, Math.cos(lean.x * .42), Math.sin(lean.x * .42), Math.cos(lean.y * .3), Math.sin(lean.y * .3));
@@ -776,7 +690,7 @@
       var u = use('cord', 0), t = tone(N / 2);
       gl.uniform1f(u.uThick, U * .052 * ease((born - .2) / .8));
       beats.forEach(function (b, k) { gl.uniform4f(BEAT[k], b.x, .62, 1, 0); });
-      (narrow ? runs.concat(act.run || []) : [null]).forEach(function (run) {
+      (narrow ? runs : [null]).forEach(function (run) {
         if (run && (run.y + run.h < win[1] || run.y - run.h > win[1] + H)) return;
         o6.run = run;
         var a, z, go = run ? (run.y - scrollY - innerHeight * .5) / innerHeight : 0;
@@ -794,8 +708,8 @@
     function drawDust(front) {
       if (level > 2) return;
       var u = use('dust', 0), mid = place((travel() + innerHeight / 2) / U), t = tone(narrow ? 6 : mid), n = phone ? 2200 : narrow ? 4200 : level ? 9000 : 24000;
-      gl.uniform1f(u.uTime, time); gl.uniform1f(u.uUnit, U); gl.uniform1f(u.uPx, dpr); gl.uniform1f(u.uEdge, narrow ? edge : mix(edge, -400, act.e)); gl.uniform1f(u.uTravel, narrow ? scrollY : travel());
-      gl.uniform1f(u.uFront, front ? 1 : 0); gl.uniform1f(u.uBurst, burst); gl.uniform3f(u.uBox, act.e && !narrow ? act.x : midX, narrow ? 0 : win[1], H); gl.uniform1i(u.uMode, narrow ? 1 : 0);
+      gl.uniform1f(u.uTime, time); gl.uniform1f(u.uUnit, U); gl.uniform1f(u.uPx, dpr); gl.uniform1f(u.uEdge, edge); gl.uniform1f(u.uTravel, narrow ? scrollY : travel());
+      gl.uniform1f(u.uFront, front ? 1 : 0); gl.uniform1f(u.uBurst, burst); gl.uniform3f(u.uBox, midX, narrow ? 0 : win[1], H); gl.uniform1i(u.uMode, narrow ? 1 : 0);
       gl.uniform3f(u.uMouse, mouse.x, mouse.y, mouse.on); gl.uniform3fv(u.uCoreA, t[0]); gl.uniform3fv(u.uCoreB, t[1]);
       if (narrow && u.uSlots) { var s = new Float32Array(32); runs.forEach(function (r, k) { if (k < 8) { s[k * 4] = r.y; s[k * 4 + 1] = r.h; } }); gl.uniform4fv(u.uSlots, s); }
       gl.bindVertexArray(null); gl.drawArrays(gl.POINTS, 0, n);
@@ -816,14 +730,7 @@
         gl.drawArrays(gl.TRIANGLES, s.first, s.count);
       });
     }
-    var turnM = new Float32Array(9), ball = { r: 0, x: 0, y: 0, z: 0, turn: new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]) };
-    function drawBall(pass) {
-      if (!ball.r || ball.y < win[1] - 200 || ball.y > win[1] + H + 200) return;
-      var u = use('ball', pass);
-      gl.uniform4f(u.uAt, ball.x, ball.y, ball.z, ball.r); gl.uniformMatrix3fv(u.uTurn, false, ball.turn);
-      gl.uniform1f(u.uWall, -U * 1.15); gl.uniform1f(u.uFade, 1e7);
-      gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.bindVertexArray(null); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
-    }
+    var turnM = new Float32Array(9);
     function quad() { gl.bindVertexArray(null); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     function resolve(to) { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, scene.fb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, to.fb); gl.blitFramebuffer(0, 0, scene.w, scene.h, 0, 0, to.w, to.h, gl.COLOR_BUFFER_BIT, gl.NEAREST); }
 
@@ -834,7 +741,7 @@
       win = [0, top, W, H];
       eye = [W / 2 + lean.x * W * .16, scrollY + innerHeight * .5 + lean.y * innerHeight * .12, D];
       if (!BEAT.length) beats.forEach(function (b, k) { BEAT.push(gl.getUniformLocation(P.cord.p, 'uBeat[' + k + ']')); });
-      aim(); sweep(); pose(top);
+      aim(); pose(top);
       var name = nameEnd > top && nameTop < top + H, u;
       var f = 0, at = scrollY + innerHeight * .5; seams.forEach(function (y, k) { f += ease((at - y) / (innerHeight * .5) + .5); });
       var z0 = raw(fills[Math.floor(Math.min(f, 6))]), z1 = raw(fills[Math.min(6, Math.floor(f) + 1)]); zoneHue = z0.map(function (c, k) { return Math.pow(c + (z1[k] - c) * (f % 1), 2.2); });
@@ -847,7 +754,7 @@
 
       gl.disable(gl.DEPTH_TEST);
       gl.bindFramebuffer(gl.FRAMEBUFFER, castA.fb); gl.viewport(0, 0, castA.w, castA.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
-      drawBones(0, 2); if (name) drawType(2); drawBall(2);
+      drawBones(0, 2); if (name) drawType(2);
       u = use('blur', 0); gl.uniform2f(u.uRes, castA.w, castA.h);
       gl.bindFramebuffer(gl.FRAMEBUFFER, castB.fb); bind(0, castA.tex, u.uCast); gl.uniform2f(u.uStep, 1 / castA.w, 0); quad();
       gl.bindFramebuffer(gl.FRAMEBUFFER, castA.fb); bind(0, castB.tex, u.uCast); gl.uniform2f(u.uStep, 0, 1 / castA.h); quad();
@@ -863,14 +770,9 @@
       gl.cullFace(FAR); drawBones(2);
       gl.disable(gl.CULL_FACE);
       if (name) drawType(0);
-      drawBall(0);
       drawCord();
       u = use('sky', 0); gl.uniform3fv(u.uFill, flat(fills.map(raw))); gl.uniform1fv(u.uSeam, new Float32Array(seams));
-      gl.uniform1f(u.uTime, clock); gl.uniform1f(u.uAmp, phone ? 8 : 16); bind(0, castA.tex, u.uCast); bind(3, words2, u.uWords);
-      if (set && set.top < top + H && set.top + set.run + set.h > top) {
-        gl.uniform4fv(u.uLine, act.line); gl.uniform4fv(u.uShow, act.show); gl.uniform3fv(u.uInk, raw(night ? '#F4F6FB' : '#0E1B20'));
-        gl.uniform2f(u.uBox, Math.max(set.top, Math.min(set.top + set.run, scrollY)), set.h);
-      } else gl.uniform4f(u.uShow, 0, 0, 0, 0);
+      gl.uniform1f(u.uTime, clock); gl.uniform1f(u.uAmp, phone ? 8 : 16); bind(0, castA.tex, u.uCast);
       quad();
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
       drawDust(false);
@@ -879,7 +781,7 @@
       resolve(still); bind(0, still.tex); gl.generateMipmap(gl.TEXTURE_2D);
 
       gl.bindFramebuffer(gl.FRAMEBUFFER, scene.fb); gl.viewport(0, 0, scene.w, scene.h);
-      gl.clear(gl.DEPTH_BUFFER_BIT); gl.colorMask(false, false, false, false); gl.disable(gl.CULL_FACE); if (name) drawType(0); drawBall(0); gl.colorMask(true, true, true, true);
+      gl.clear(gl.DEPTH_BUFFER_BIT); gl.colorMask(false, false, false, false); gl.disable(gl.CULL_FACE); if (name) drawType(0); gl.colorMask(true, true, true, true);
       gl.enable(gl.CULL_FACE); gl.cullFace(FAR); drawBones(0); gl.disable(gl.CULL_FACE);
       gl.enable(gl.BLEND); gl.depthMask(false);
       if (scan) { gl.disable(gl.DEPTH_TEST); drawBones(4); drawBones(5); drawBones(6); gl.enable(gl.DEPTH_TEST); }
@@ -930,7 +832,7 @@
       paint();
       if (running()) raf = requestAnimationFrame(frame);
     }
-    var hum = null, calling, here = -1, runner = { x: 0, way: 1, left: 0, v: 13, spin: 0 };
+    var calling, here = -1, runner = { x: 0, way: 1, left: 0, v: 13, spin: 0 };
     function step(dt, go) {
       letters.forEach(function (l, k) {
         var t = (intro - .1 - k * .045) / .95, h = Math.min(dt, .033);
@@ -944,7 +846,6 @@
         l.spin += (0 - l.spin) * Math.min(1, dt * 4.2);
         if (Math.abs(l.spin) < .002) l.spin = 0;
       });
-      if (set) { var due = (scrollY - set.top) / set.run; act.p += (due - act.p) * (go && due > -.5 && due < 1.4 ? Math.min(1, dt * 8) : 1); }
       scan = go ? Math.max(0, Math.min(1, scan + (ray ? 1 : -1) * dt / 1.5)) : ray ? 1 : 0;
       var i, want = picked >= 0 ? 1 : 0;
       if (picked >= 0) dyed = STOCK[picked];
@@ -1046,7 +947,6 @@
       function let_go() {
         if (!from) return;
         if (from.far < 6) for (var i = 0, h = held; i < N; i++) { var d = i - h, f = Math.exp(-Math.abs(d) * .55); vslide[i] += (d < 0 ? -1 : d > 0 ? 1 : 0) * f * 5.5; vtwist[i] += f * 15; flash[i] += 1.3 * Math.exp(-Math.abs(d) * .8); burst = 1; }
-        if (from.far < 6 && hum) hum(held);
         held = -1; from = null;
       }
       area.addEventListener('pointerup', let_go);
@@ -1067,7 +967,7 @@
       ink: ink,
       toggle: toggle,
       cheer: cheer,
-      call: function (k, gap, right) {                                             // the game: light climbs for a higher open and falls for a lower one, and a wrong call jolts the bones
+      call: function (k, gap, right) {                                             // light climbs for a higher open and falls for a lower one, and a wrong call jolts the bones
         if (!running() || !posed.length) return;
         var a = posed[0].i, z = posed[posed.length - 1].i;
         picked = k; clearTimeout(calling); calling = setTimeout(function () { picked = -1; }, 1300);
@@ -1075,15 +975,6 @@
         if (right) burst = .8; else posed.forEach(function (p, n) { vslide[p.i] += n % 2 ? 5 : -5; vtwist[p.i] += n % 2 ? 6 : -6; });
         stir(); wake();
       },
-      ball: ball,
-      size: function () { return { unit: U, narrow: narrow, bones: posed }; },
-      serve: function () { if (paused) toggle(); return running(); },
-      onring: function (f) { hum = f; },
-      knock: function (i, push) {                                                  // one bone takes the hit and its neighbours ride it out
-        for (var k = Math.max(0, i - 3); k <= Math.min(N - 1, i + 3); k++) { var f = Math.exp(-Math.abs(k - i) * .7); vtwist[k] += push * f; vslide[k] += (k < i ? -1 : k > i ? 1 : 0) * f * 2.4; flash[k] += 1.5 * f * f; }
-        burst = Math.max(burst, .45); stir(); wake();
-      },
-      look: function () { stir(); wake(); },
       feel: function (k, now, jolts) {                                             // the replay: k is the stock being followed, and every bone takes the knocks of one stock
         picked = k; pull = k < 0 ? null : now;
         if (jolts && running()) posed.forEach(function (p) { vtwist[p.i] += jolts[p.i % jolts.length] * 7; });
@@ -1343,141 +1234,6 @@
     near.observe(box);
   })();
 
-  /* ---------------------------------------------------------
-     THE RALLY: tennis against the spine. The ball flies between a racket the visitor moves and
-     whichever vertebra is in its way. Beside the page the court runs left to right; where the
-     spine lies across the page it runs up and down. The notes stay off until someone asks.
-     --------------------------------------------------------- */
-  if ($('rally') && spine.ball) (function rally() {
-    var court = $('court'), racket = $('racket'), tally = $('tally'), say = $('rallySay'), serve = $('serve'), sound = $('sound'), ball = spine.ball;
-    var on = false, raf = 0, last = 0, hits = 0, best = 0, vx = 0, vy = 0, spot = .5, aim = .5, keys = 0, seen = false, box, S, from = 0, to = 1;
-    try { best = +localStorage.getItem('rally') || 0; } catch (e) {}
-
-    function measure() { var r = court.getBoundingClientRect(); S = spine.size(); box = { l: r.left, r: r.right, t: r.top + scrollY, b: r.bottom + scrollY }; ball.r = Math.max(19, S.unit * .155); }
-    function long() { return S.narrow ? racket.offsetWidth : racket.offsetHeight; }
-    function place() {                                                             // racket: spot is how far along its side it is, 0 to 1
-      var room = S.narrow ? box.r - box.l : box.b - box.t, a = Math.max(0, Math.min(room - long(), spot * room - long() / 2));
-      racket.style.transform = S.narrow ? 'translateX(' + a + 'px)' : 'translateY(' + a + 'px)';
-      return a + long() / 2;
-    }
-    function rest() {                                                              // waiting on the racket for the serve
-      measure(); var mid = place();
-      if (S.narrow) { ball.x = box.l + mid; ball.y = box.b - 50 - ball.r; } else { ball.x = box.l + 14 + ball.r; ball.y = box.t + mid; }
-      ball.z = 0; spine.look();
-    }
-    function roll(dt) {                                                            // turn about the axis square to the way it's going
-      var v = Math.hypot(vx, vy), a = v * dt / ball.r * .55, x = -vy / v, y = vx / v, c = Math.cos(a), s = Math.sin(a), k = 1 - c, m = ball.turn, o = Array.from(m), i;
-      for (i = 0; i < 9; i += 3) {
-        m[i] = (c + x * x * k) * o[i] + x * y * k * o[i + 1] + y * s * o[i + 2];
-        m[i + 1] = x * y * k * o[i] + (c + y * y * k) * o[i + 1] - x * s * o[i + 2];
-        m[i + 2] = -y * s * o[i] + x * s * o[i + 1] + c * o[i + 2];
-      }
-    }
-    function hit() {                                                               // the bone in the way, if the ball has reached it
-      var near = null, d = 1e9;
-      S.bones.forEach(function (p) {
-        if (S.narrow && (p.c[1] < box.t - 40 || p.c[1] > box.b)) return;
-        var e = Math.abs(S.narrow ? p.c[0] - ball.x : p.c[1] - ball.y); if (e < d) { d = e; near = p; }
-      });
-      if (!near) return null;
-      to = S.narrow ? near.c[1] + near.s * .52 : near.c[0] - near.s * .74;
-      return (S.narrow ? ball.y - ball.r <= to : ball.x + ball.r >= to) ? near : null;
-    }
-    function pace(turn) {                                                          // every return is a little faster and aimed somewhere new
-      var v = Math.min(S.narrow ? 780 : 1250, (S.narrow ? 440 : 760) + hits * (S.narrow ? 14 : 24)), a = Math.max(-.95, Math.min(.95, turn));
-      return [v * Math.cos(a), v * Math.sin(a)];
-    }
-    function tick(now) {
-      raf = requestAnimationFrame(tick);
-      var dt = Math.min(.034, last ? (now - last) / 1000 : .016); last = now;
-      S = spine.size();
-      if (keys) spot = aim = Math.max(0, Math.min(1, spot + keys * dt * 1.5)); else spot += (aim - spot) * Math.min(1, dt * 26);
-      var mid = place(), b, p;
-      ball.x += vx * dt; ball.y += vy * dt; roll(dt);
-      if (S.narrow) {
-        if (ball.x < ball.r && vx < 0 || ball.x > innerWidth - ball.r && vx > 0) vx = -vx;
-        if (vy < 0 && (b = hit())) { p = pace((ball.x - b.c[0]) / S.unit * .9 + (Math.random() - .5) * .8); vy = p[0]; vx = p[1]; ring(b.i); }
-        else if (vy > 0 && ball.y + ball.r >= box.b - 46 && ball.y < box.b - 20 && Math.abs(ball.x - box.l - mid) < long() / 2 + ball.r) { p = pace((ball.x - box.l - mid) / long() * 1.5); vy = -p[0]; vx = p[1]; swing(); }
-        else if (ball.y > box.b + 90) return over();
-      } else {
-        if (ball.y < box.t + ball.r && vy < 0 || ball.y > box.b - ball.r && vy > 0) vy = -vy;
-        if (vx > 0 && (b = hit())) { p = pace((ball.y - b.c[1]) / S.unit * .9 + (Math.random() - .5) * .8); vx = -p[0]; vy = p[1]; ring(b.i); }
-        else if (vx < 0 && ball.x - ball.r <= box.l + 12 && ball.x > box.l - 24 && Math.abs(ball.y - box.t - mid) < long() / 2 + ball.r) { p = pace((ball.y - box.t - mid) / long() * 1.5); vx = p[0]; vy = p[1]; swing(); }
-        else if (ball.x < -90) return over();
-      }
-      var start = S.narrow ? box.b - 46 : box.l + 12, f = Math.max(0, Math.min(1, ((S.narrow ? ball.y : ball.x) - start) / (to - start)));
-      ball.z = S.unit * 3.2 * f * (1 - f);                                         // it comes towards you in the middle of the court
-      spine.look();
-    }
-    function ring(i) {
-      spine.knock(i, (vx + vy > 0 ? 1 : -1) * 15); chime(i);
-      tally.textContent = ++hits;
-      tally.animate([{ transform: getComputedStyle(tally).transform + ' scale(1.09)' }, { transform: getComputedStyle(tally).transform }], { duration: 260, easing: OUT });
-      if (hits % 12 === 0) spine.cheer();
-    }
-    function swing() { bass(); racket.animate([{ filter: 'brightness(1.5)' }, { filter: 'none' }], { duration: 220 }); }
-    function over() {
-      stop();
-      var record = hits > best;
-      if (record) { best = hits; try { localStorage.setItem('rally', best); } catch (e) {} }
-      say.textContent = !hits ? 'That one got away. Serve again.' : 'That rally lasted ' + hits + '. ' + (record ? 'It’s your longest yet.' : 'Your longest is ' + best + '.');
-      rest();
-    }
-    function stop() { on = false; cancelAnimationFrame(raf); raf = 0; keys = 0; court.classList.remove('on'); swapText(serve.querySelector('.txt'), 'Serve'); }
-    serve.addEventListener('click', function () {
-      if (on) { stop(); rest(); return; }
-      if (!spine.serve()) return;
-      rest(); on = true; hits = 0; last = 0; tally.textContent = 0; court.classList.add('on');
-      var p = pace((Math.random() - .5) * .9); if (S.narrow) { vy = -p[0]; vx = p[1]; } else { vx = p[0]; vy = p[1]; }
-      swapText(serve.querySelector('.txt'), 'Stop'); swing();
-      raf = requestAnimationFrame(tick);
-      var r = court.getBoundingClientRect();
-      if (r.bottom > innerHeight || r.top < 60) court.scrollIntoView({ block: r.height > innerHeight - 70 ? 'end' : 'center', behavior: 'smooth' });
-    });
-
-    function follow(e) { if (!seen || !S) return; var r = court.getBoundingClientRect(); aim = Math.max(0, Math.min(1, S.narrow ? (e.clientX - r.left) / r.width : (e.clientY - r.top) / r.height)); if (!on) { spot = aim; rest(); } }
-    addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' && (on || court.contains(e.target))) follow(e); }, { passive: true });
-    ['pointerdown', 'pointermove'].forEach(function (t) { court.addEventListener(t, function (e) { if (e.pointerType !== 'mouse') follow(e); }, { passive: true }); });
-    addEventListener('keydown', function (e) {
-      var way = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[e.key];
-      if (on && way && !$('pal').open) { e.preventDefault(); keys = way; }
-    });
-    addEventListener('keyup', function (e) { if (/^Arrow/.test(e.key)) { keys = 0; aim = spot; } });
-
-    /* Sound: a struck bell for each bone, over a bass note that moves through four chords. */
-    var audio = null, out, loud = false, SCALE = [0, 2, 4, 7, 9], ROOTS = [0, -3, -7, -5];
-    function tone(f, at, length, gain, kind) {
-      var o = audio.createOscillator(), g = audio.createGain();
-      o.type = kind || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(gain, at + .004); g.gain.exponentialRampToValueAtTime(.0001, at + length);
-      o.connect(g); g.connect(out); o.start(at); o.stop(at + length + .05);
-    }
-    function chime(i) {
-      if (!loud) return;
-      var up = Math.max(0, 20 - i), f = 261.63 * Math.pow(2, (SCALE[up % 5] + 12 * Math.floor(up / 5)) / 12), t = audio.currentTime;
-      while (f > 1400) f /= 2;
-      tone(f, t, 1.9, .30); tone(f * 2.756, t, .5, .09); tone(f * 5.404, t, .16, .05);
-    }
-    function bass() { if (loud) tone(130.81 * Math.pow(2, ROOTS[Math.floor(hits / 4) % 4] / 12), audio.currentTime, .9, .26, 'triangle'); }
-    sound.addEventListener('click', function () {
-      loud = !loud;
-      if (loud && !audio) {
-        audio = new (window.AudioContext || window.webkitAudioContext)(); out = audio.createGain(); out.gain.value = .5;
-        var echo = audio.createDelay(1), back = audio.createGain(); echo.delayTime.value = .27; back.gain.value = .3;
-        out.connect(audio.destination); out.connect(echo); echo.connect(back); back.connect(echo); back.connect(audio.destination);
-      }
-      if (loud) { audio.resume(); chime(16); }
-      sound.setAttribute('aria-pressed', loud); swapText(sound.querySelector('.txt'), loud ? 'Turn the sound off' : 'Turn the sound on');
-    });
-    spine.onring(chime);                                                           // with the sound on, clicking the spine anywhere on the page plays it too
-
-    if (!matchMedia('(hover:hover)').matches) say.textContent = 'Slide your finger along the court to move the racket.';
-    new IntersectionObserver(function (e) {
-      seen = e[e.length - 1].isIntersecting;
-      if (seen) { if (!on) rest(); } else { if (on) stop(); ball.r = 0; }
-    }).observe(court);
-    addEventListener('resize', function () { if (on) stop(); if (seen) rest(); });
-  })();
-
   var homeItems = [];                             // what the home page adds to the search
   if ($('plot')) home();
   function home() {
@@ -1655,7 +1411,7 @@
           // Hold the skeleton for a beat so a fast answer doesn't flicker.
           return new Promise(function (ok) { setTimeout(function () { ok(d); }, still() ? 0 : Math.max(0, 700 - (Date.now() - started))); });
         })
-        .then(function (d) { refresh(d); fillStrip(d); restock(d.recent_weekends); })
+        .then(function (d) { refresh(d); fillStrip(d); })
         .catch(function () {
           live.classList.remove('loading');
           live.classList.add('failed');
@@ -1664,68 +1420,6 @@
         })
         .then(function () { clearTimeout(timer); });
     }
-
-    /* ---------------------------------------------------------
-       BEAT GAPCAST: one past weekend, twelve calls, scored against the
-       forecast Gapcast published that Sunday. These eight weekends are a
-       copy of what its API returns, and the latest ones replace them on load.
-       Each is [Monday, [[forecast, how it opened], ...]] in the order of the strip above.
-       --------------------------------------------------------- */
-    var CALLS = [["2026-12-21",[[-1.42,2.69],[0.34,-0.46],[0.52,1.86],[0.91,4.26],[0.55,1.32],[0.18,1.77],[-0.07,2.11],[-1.32,-1.27],[0.25,0.98],[0.16,0.57],[1.08,0.32],[0.02,0.6]]],["2026-12-14",[[0.81,-0.17],[0.27,0.32],[0.5,0.25],[0.82,0.43],[0.63,0.25],[0.49,0.03],[0.98,2.27],[0.87,-0.61],[0.75,-0.46],[0.67,0.53],[2.31,0.21],[0.58,0.22]]],["2026-12-07",[[-0.53,-6.58],[-0.27,0.86],[-0.1,1.62],[0.16,1.8],[-0.45,0.51],[-0.78,1.98],[0.08,-9.7],[-0.66,-5.68],[-0.54,-0.96],[0.63,0.19],[-1.81,-0.62],[-0.23,-0.52]]],["2026-11-30",[[0.72,-2.11],[0.12,0.14],[0.79,0.23],[1.95,1.27],[1.46,1.01],[0.77,0.3],[1.46,3.75],[1.56,2.3],[1.14,0.7],[0.48,-0.77],[1.33,-0.97],[0.58,0.42]]],["2026-11-23",[[6.83,33.07],[1.45,1.55],[2.54,4.45],[4.56,7.16],[3.65,5.45],[3.06,5.51],[4.6,8.36],[5.92,12.38],[3.87,9.63],[1.3,3.21],[4.99,7.44],[2.38,4.59]]],["2026-11-16",[[1.84,-2.35],[0.45,0.24],[-0.08,0.23],[0.07,-0.66],[0.15,-1.6],[0.13,-0.26],[0.3,-0.83],[-0.73,-5.73],[-0.02,-1.33],[0.18,1.19],[-5.83,-6.53],[0.23,-0.63]]],["2026-11-09",[[-2.6,-7.27],[0.36,0.77],[0.09,2.62],[-0.01,2.55],[0.27,3.86],[0.39,3.43],[-0.2,0.57],[0.61,5.42],[-0.43,0.55],[-0.01,-0.17],[-1.97,-2.52],[0.31,0.62]]],["2026-11-02",[[0.67,1.41],[0.2,-0.57],[0.38,0.4],[1.18,0.94],[0.4,1.11],[0.07,-0.09],[0.47,1.21],[1.57,1.17],[0.56,1.31],[0.27,0.19],[2.18,-2.22],[0.37,0.41]]]];
-    var stocks = Array.prototype.map.call(live.querySelectorAll('dd'), function (d) { return { t: d.getAttribute('data-t'), name: d.previousElementSibling.textContent }; });
-    var up = $('duelUp'), down = $('duelDown'), again = $('duelAgain'), tape = $('tape'), game = null;
-    var YES = '<svg class="yes" viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg>', NO = '<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg>';
-
-    function restock(weekends) {
-      var fresh = (weekends || []).map(function (w) {
-        return [w.monday, stocks.map(function (s) {
-          var r = (w.rows || []).filter(function (x) { return x.ticker === s.t; })[0];
-          return r && num(r.sunday_evening_gap_pct) && num(r.actual_gap_pct) ? [r.sunday_evening_gap_pct, r.actual_gap_pct] : 0;
-        })];
-      }).filter(function (w) { return playable(w).length > 5; });
-      if (fresh.length > 1) CALLS = fresh;
-    }
-    function playable(w) { return w[1].map(function (r, i) { return i; }).filter(function (i) { return w[1][i] && w[1][i][0] && w[1][i][1]; }); }   // a flat open has no right answer
-
-    function deal() {
-      var pool = CALLS.filter(function (w) { return !game || w[0] !== game.day; }), w = pool[Math.floor(Math.random() * pool.length)], order = playable(w);
-      for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = order[i]; order[i] = order[j]; order[j] = t; }
-      game = { day: w[0], rows: w[1], order: order, n: 0, you: 0, it: 0, most: Math.max.apply(null, order.map(function (k) { return Math.abs(w[1][k][1]); })) };
-      tape.innerHTML = '<div class="key"><span></span><span></span><span>You</span><span>Gapcast</span></div>' + order.map(function (k) { return '<div><span class="lane"></span><b>' + (stocks[k].t === 'SP500' ? 'S&amp;P' : stocks[k].t) + '</b><span></span><span></span></div>'; }).join('');
-      ask();
-    }
-    function ask() {
-      var over = game.n === game.order.length, had = document.activeElement;
-      up.hidden = down.hidden = over; again.hidden = !over;
-      if (over && (had === up || had === down)) again.focus({ preventScroll: true });
-      if (!over && had === again) up.focus({ preventScroll: true });
-      Array.prototype.forEach.call(tape.children, function (c, i) { c.classList.toggle('now', i === game.n + 1); });
-      if (over) {
-        swapText($('duelName'), game.you > game.it ? 'You won it' : game.you < game.it ? 'Gapcast won it' : 'It’s a dead heat');
-        swapText($('duelWhen'), 'You got ' + game.you + ' of ' + game.n + ' right, and Gapcast got ' + game.it + '.');
-        if (game.you > game.it) { confetti($('duelName')); spine.cheer(); }
-        return;
-      }
-      var name = stocks[game.order[game.n]].name;
-      swapText($('duelName'), name);
-      swapText($('duelWhen'), 'Did it open higher or lower on Monday, ' + longDate(game.day, true) + '?');
-      up.setAttribute('aria-label', 'Higher, ' + name); down.setAttribute('aria-label', 'Lower, ' + name);
-    }
-    function call(higher) {
-      var k = game.order[game.n], said = game.rows[k][0], was = game.rows[k][1], me = higher === was > 0, it = said > 0 === was > 0, col = tape.children[++game.n];
-      game.you += me; game.it += it;
-      col.children[0].innerHTML = '<i class="' + (was > 0 ? 'up' : 'down') + '" style="--h:' + Math.max(3, Math.abs(was) / game.most * (innerWidth > 640 ? 60 : 50)).toFixed(1) + '"></i>';
-      col.children[2].innerHTML = me ? YES : NO; col.children[3].innerHTML = it ? YES : NO;
-      tape.children[0].children[2].textContent = 'You ' + game.you; tape.children[0].children[3].textContent = 'Gapcast ' + game.it;
-      swapText($('duelSay'), stocks[k].name + ' opened ' + Math.abs(was).toFixed(2) + '% ' + (was > 0 ? 'higher' : 'lower') + '. ' +
-        (me && it ? 'You and Gapcast both had it right.' : me ? 'You had it right and Gapcast didn’t.' : it ? 'Gapcast had it right and you didn’t.' : 'It fooled you and Gapcast both.'));
-      spine.call(k, was, me);
-      ask();
-    }
-    up.addEventListener('click', function () { call(true); });
-    down.addEventListener('click', function () { call(false); });
-    again.addEventListener('click', function () { swapText($('duelSay'), 'This is a different weekend.'); deal(); });
-    deal();
 
     /* --------------------------------------------------------- X-ray: see how the spine is made, in numbers from this device */
     $('xray').addEventListener('click', flipRay);
@@ -1797,19 +1491,19 @@
       function names(l) { return l.length > 3 ? 'those ' + l.length + ' courses' : l.map(function (c) { return c.name; }).join(l.length > 2 ? ', ' : ' and ').replace(/, ([^,]*)$/, ' and $1'); }
 
       function place(jump) {
-        var ends = Math.max(8, solve()), W = map.clientWidth, wide = W >= 620, side = wide ? 0 : 58, H = wide ? 420 : ends * 88;
-        map.classList.toggle('wide', wide);
+        var ends = Math.max(8, solve()), W = map.clientWidth, wide = W >= 420, small = W < 620, half = small ? 19 : 26, side = wide ? 0 : 58, H = !wide ? ends * 60 : small ? 320 : 420;
+        map.classList.toggle('wide', wide); map.classList.toggle('small', small);
         map.style.height = H + (wide ? 0 : 6) + 'px';
         wires.setAttribute('viewBox', '0 0 ' + W + ' ' + (H + (wide ? 0 : 6)));
         for (var t = 1; t <= Math.max(ends, heads.length); t++) {
           var h = heads[t - 1] || (heads[t - 1] = map.appendChild(el('p', 'term'))), col = all.filter(function (c) { return c.now === t; }).sort(function (a, b) { return a.lane - b.lane; });
           h.hidden = t > ends;
           h.innerHTML = '<b>' + (t % 2 ? 'Fall' : 'Spring') + '</b> year ' + Math.ceil(t / 2);
-          h.style.transform = wide ? 'translate(' + W / ends * (t - .5) + 'px,0) translateX(-50%)' : 'translate(0,' + (88 * (t - .5) - 20) + 'px)';
+          h.style.transform = wide ? 'translate(' + W / ends * (t - .5) + 'px,0) translateX(-50%)' : 'translate(0,' + (60 * (t - .5) - 19) + 'px)';
           col.forEach(function (c, i) {
             var off = i - (col.length - 1) / 2;
             c.tx = wide ? W / ends * (t - .5) : side + (W - side) / 2 + off * Math.min(74, (W - side) / col.length);
-            c.ty = wide ? 52 + (H - 52) / 2 + off * Math.min(86, (H - 52) / col.length) : 88 * (t - .5);
+            c.ty = wide ? 52 + (H - 52) / 2 + off * Math.min(86, (H - 52) / col.length) : 60 * (t - .5);
           });
         }
         all.forEach(function (c) { c.fx = c.x; c.fy = c.y; });
@@ -1820,7 +1514,7 @@
           all.forEach(function (c) { c.x = c.fx + (c.tx - c.fx) * e; c.y = c.fy + (c.ty - c.fy) * e; c.node.style.transform = 'translate(' + c.x.toFixed(1) + 'px,' + c.y.toFixed(1) + 'px) translate(-50%,-50%)'; });
           edges.forEach(function (w) {
             var a = w.a, b = w.b, m = wide ? (b.x - a.x) * .5 : (b.y - a.y) * .5;
-            w.path.setAttribute('d', wide ? 'M' + (a.x + 26) + ' ' + a.y + 'C' + (a.x + m) + ' ' + a.y + ' ' + (b.x - m) + ' ' + b.y + ' ' + (b.x - 26) + ' ' + b.y : 'M' + a.x + ' ' + (a.y + 23) + 'C' + a.x + ' ' + (a.y + m) + ' ' + b.x + ' ' + (b.y - m) + ' ' + b.x + ' ' + (b.y - 23));
+            w.path.setAttribute('d', wide ? 'M' + (a.x + half) + ' ' + a.y + 'C' + (a.x + m) + ' ' + a.y + ' ' + (b.x - m) + ' ' + b.y + ' ' + (b.x - half) + ' ' + b.y : 'M' + a.x + ' ' + (a.y + 21) + 'C' + a.x + ' ' + (a.y + m) + ' ' + b.x + ' ' + (b.y - m) + ' ' + b.x + ' ' + (b.y - 21));
           });
           if (p < 1) raf = requestAnimationFrame(slide);
         })(from);
@@ -2087,7 +1781,7 @@
       out.push({ g: 'Certificates', label: n.firstChild.textContent.trim(), more: n.querySelector('span').textContent, run: function () { go(n, true); } });
     });
     out = out.concat(homeItems);
-    document.querySelectorAll('.tags li').forEach(function (n) {
+    document.querySelectorAll('#skills .tags li').forEach(function (n) {
       out.push({ g: 'Skills', label: n.textContent, more: n.closest('.row').querySelector('h3').textContent, run: function () { go(n, true); } });
     });
     return out;

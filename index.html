@@ -70,7 +70,7 @@
   <div class="wrap">
     <a class="brand" href="#main">Pranav Appecharla</a>
     <nav aria-label="Sections">
-      <a href="#work">Work</a>
+      <a href="#projects">Projects</a>
       <a href="startups.html" data-more="Fifth Span, Gapcast and PulseSpec">Startup</a>
       <a href="#experience">Experience</a>
       <a href="#skills">Skills</a>
@@ -143,29 +143,27 @@
 </script>
 
 <!-- ============================================================ WORK -->
-<section class="sec" id="work" data-zone="work" aria-labelledby="h-work">
+<section class="sec" id="projects" data-zone="work" aria-labelledby="h-projects">
   <div class="form" aria-hidden="true"></div>
-  <div class="shead"><h2 id="h-work">Work</h2><a class="hash" href="#work" data-copy aria-label="Copy link to Work">#</a></div>
+  <div class="shead" id="work"><h2 id="h-projects">Projects</h2><a class="hash" href="#projects" data-copy aria-label="Copy link to Projects">#</a></div>
 
-  <article class="feature" data-item="Gapcast" data-more="Monday open forecasts">
-    <div class="feature-grid">
+  <article class="feature" data-item="Gapcast" data-more="Python, GitHub Actions, Vercel">
+    <div class="fhead"><h3>Gapcast</h3><p>2026, early preview</p></div>
+    <div class="split">
       <div class="body">
-        <h3>Gapcast</h3>
         <p class="sub">Forecasts where big American stocks will open on Monday, using the prices people pay for them over the weekend.</p>
-        <p>American markets close on Friday afternoon and reopen on Monday morning. Tokenized versions of the same stocks keep trading in between. Gapcast collects those weekend prices and turns them into a forecast of each stock’s opening gap.</p>
         <ul>
-          <li>An automated GitHub Actions pipeline collects weekend prices every 30 minutes.</li>
-          <li>A backtest scores every Sunday 8 PM forecast against Monday’s opening price. It gets the direction right <span data-live="dir">69%</span> of the time.</li>
-          <li>The results feed a live forecast page, a data API and a product site with a working waitlist.</li>
+          <li>Collects weekend prices of tokenized stocks every 30 minutes with an automated GitHub Actions pipeline.</li>
+          <li>Scores every Sunday 8 PM forecast against Monday’s opening price. It gets the direction right <span data-live="dir">69%</span> of the time.</li>
+          <li>Feeds a live forecast page, a data API and a product site with a working waitlist.</li>
         </ul>
+        <ul class="tags stack" aria-label="Built with"><li class="logo python">Python</li><li class="logo ghactions">GitHub Actions</li><li class="logo vercel">Vercel</li></ul>
         <div class="links">
           <a class="link roll" href="https://gapcast-site.vercel.app/forecast" target="_blank" rel="noopener">See the live forecast</a>
           <a class="link roll" href="https://gapcast-site.vercel.app" target="_blank" rel="noopener">Product site</a>
           <a class="link roll" href="startups.html">About Fifth Span</a>
         </div>
-        <p class="stack">Python, GitHub Actions, Vercel. 2026</p>
       </div>
-
       <figure class="chart">
         <figcaption>
           <b>Sunday-night forecasts miss Monday’s open by <span data-live="fc">1.15%</span> on average. Assuming no change misses by <span data-live="base">1.45%</span>.</b>
@@ -203,9 +201,10 @@
         <p class="note"><span id="asof">Data from May 22 to December 18, 2026.</span> Experimental, and not investment advice.</p>
       </figure>
     </div>
-
     <!-- Filled in from Gapcast's API: the coming open on a weekend, last weekend's result on a weekday. -->
-    <div class="live loading" id="live" data-item="Live forecast" data-more="Gapcast">
+    <details class="fold" data-item="Live forecast" data-more="Gapcast">
+      <summary>See the latest forecast, stock by stock</summary>
+    <div class="live loading" id="live">
       <h4 id="liveTitle">Where Gapcast expects stocks to open</h4>
       <p class="shimmer" id="liveStatus" role="status">Checking the latest weekend prices</p>
       <dl class="cells">
@@ -224,91 +223,89 @@
       </dl>
       <p class="spinekey">The glass spine beside this page carries the forecasts. Point at a stock and its light runs up the cord for a higher open or down for a lower one, and faster for a bigger move.</p>
     </div>
-
-    <!-- The answers are Gapcast's own published weekends: its Sunday forecast, and how each stock then opened. -->
-    <div class="duel" id="duel" data-item="Beat Gapcast" data-more="Game" role="group" aria-labelledby="duelTitle">
-      <h4 id="duelTitle">Can you call a Monday better than Gapcast?</h4>
-      <p>Here’s one past weekend and twelve stocks. Say which way each one opened, and see how Gapcast’s Sunday night forecast did on the same call. Stocks often move together, so the early answers are a clue.</p>
-      <div class="ask">
-        <div><p class="name"><span id="duelName">Nvidia</span></p><p class="when"><span id="duelWhen">Did it open higher or lower than Friday’s close?</span></p></div>
-        <div class="pick">
-          <button class="btn" type="button" id="duelUp">Higher</button>
-          <button class="btn" type="button" id="duelDown">Lower</button>
-          <button class="btn pri" type="button" id="duelAgain" hidden>Play another weekend</button>
-        </div>
-      </div>
-      <p class="heard" role="status"><span id="duelSay">The first call is yours.</span></p>
-      <div class="tape" id="tape" aria-hidden="true"></div>
-    </div>
+    </details>
   </article>
-
-  <article class="feature" data-item="PulseSpec" data-more="Batteries for AI data centers">
-    <h3>PulseSpec</h3>
+  <article class="feature" data-item="PulseSpec" data-more="JavaScript, Three.js, Cloudflare Workers">
+    <div class="fhead"><h3>PulseSpec</h3><p>2026, in development</p></div>
     <div class="split">
-      <div class="body"><p class="sub">Compares batteries for AI data centers by replaying the power swings they would have to absorb.</p></div>
       <div class="body">
-        <p>Thousands of AI chips start and stop together, so one site’s power draw can jump by megawatts in seconds. PulseSpec runs a simulated minute of that against two batteries and shows the second when one of them falls short.</p>
-        <p>It’s the second product from Fifth Span, after Gapcast. I build the software, and my co-founder, a mechanical engineering student at UMass, works on the physical side.</p>
-        <p class="stack">JavaScript, Three.js, Cloudflare Workers. 2026, in development</p>
+        <p class="sub">Compares batteries for AI data centers by replaying the power swings they would have to absorb.</p>
+        <ul>
+          <li>Runs a simulated minute of a data center’s power demand against two batteries, and shows the second when one of them falls short.</li>
+          <li>Checks a supplier’s test recording second by second.</li>
+          <li>I build the software. My co-founder, a mechanical engineering student at UMass, works on the physical side.</li>
+        </ul>
+        <ul class="tags stack" aria-label="Built with"><li class="logo javascript">JavaScript</li><li class="logo three">Three.js</li><li class="logo cloudflare">Cloudflare Workers</li></ul>
         <div class="links">
           <a class="link roll" href="https://fifthspan.com/flow#guide" target="_blank" rel="noopener">Try the guided run</a>
           <a class="link roll" href="startups.html#pulsespec">See how it works</a>
         </div>
       </div>
+      <!-- The same example as on the Fifth Span page. -->
+      <figure class="minute">
+        <figcaption>
+          <b>In this simulated minute, the smaller battery runs short after 22 seconds.</b>
+          <span>The pale area is the power a battery would supply or take back. The solid block is what the smaller one leaves to the grid.</span>
+        </figcaption>
+    <div class="load">
+      <svg viewBox="0 0 60 8" preserveAspectRatio="none" role="img" aria-label="One minute of power demand, swinging between 8 and 13 megawatts around a 10 megawatt target. From second 22 to second 34 the smaller battery can’t cover all of it."><path class="asked" d="M0 5H2V3H5V5H6V6H8V4H11V2H15V4H16V3H22V2H26V3H29V4H34V5H36V6H37V7H43V6H45V5H47V3H50V5H52V7H58V6H59V5H60"/><path class="short" d="M22.13 5V2H26V3H29V4H34V5Z"/><path class="aim" d="M0 5H60"/></svg>
+      <b>The smaller one falls short</b>
+      <i class="top">13 MW</i><i class="mid">10 MW</i>
+    </div>
+    <p class="ticks" aria-hidden="true"><span>0 seconds</span><span>30</span><span>60</span></p>
+      </figure>
     </div>
   </article>
-
   <!-- Links to the GitHub profile on purpose. Point it at the CourseFlow repo or its
        GitHub Pages URL once you want people landing there directly. -->
-  <article class="feature" data-item="CourseFlow" data-more="Degree planner">
-    <h3>CourseFlow</h3>
+  <article class="feature" data-item="CourseFlow" data-more="JavaScript, HTML, CSS, JSON, GitHub Pages">
+    <div class="fhead"><h3>CourseFlow</h3><p>2026</p></div>
     <div class="split">
-      <div class="body"><p class="sub">A degree planner that maps four years of computer science, semester by semester, and checks the plan as you change it.</p></div>
       <div class="body">
-        <p>It’s a single-file web app with requirement and prerequisite tracking, and plans export and import as JSON. I kept the code modular and documented, tested each feature in the browser before every release, and reviewed all AI-suggested code.</p>
-        <p class="stack">JavaScript, HTML, CSS, JSON, GitHub Pages. 2026</p>
-        <div class="links"><a class="link roll" href="https://github.com/pranavappecharla" target="_blank" rel="noopener">Find it on GitHub</a></div>
-      </div>
-    </div>
-    <div class="degree" id="degree">
-      <h4>Fail a class and see what it takes down</h4>
-      <p>These are the computer science and math courses in my own plan, joined by CourseFlow’s prerequisite data. Pick one to fail it, and the retake pushes everything that depends on it.</p>
-      <div class="map" id="map" role="group" aria-label="Courses by semester"><svg id="wires" aria-hidden="true"></svg></div>
-      <div class="ruling"><p role="status"><span id="mapSay">Everything passes, and it fits in eight semesters.</span></p><button class="btn" type="button" id="mapReset" hidden>Pass everything</button></div>
-      <p class="note">It assumes every course runs every semester, and it leaves out credit limits.</p>
-    </div>
-  </article>
-
-  <!-- No link yet: add the arXiv URL here once the preprint exists. -->
-  <article class="feature" data-item="Detecting the Undetectable" data-more="Survey of LLM citation hallucinations">
-    <h3>Detecting the Undetectable</h3>
-    <div class="split">
-      <div class="body"><p class="sub">A comparative survey of methods for identifying and correcting LLM citation hallucinations.</p></div>
-      <div class="body">
-        <p>Language models sometimes cite papers that don’t exist. My survey compares fourteen sources on the problem, including the audits that measure how often it happens, seven ways to detect it and two ways to correct it. I couldn’t find another survey that lines these methods up side by side.</p>
+        <p class="sub">A degree planner that maps four years of computer science, semester by semester, and checks the plan as you change it.</p>
         <ul>
-          <li>One detector barely loses accuracy on citations from the wild, going from 96.6% to 94.9%. Its F1 score falls twelve points, because made-up citations are rare there and the false alarms pile up.</li>
-          <li>One audit couldn’t verify 17% of the citations it checked. Only about 0.87% were pure inventions, and most of the rest were genuine papers garbled by PDF extraction.</li>
-          <li>When one model could call a link checker while it wrote, its dead citation links fell from 16% to 0.6%.</li>
+          <li>Tracks requirements and prerequisites in a single-file web app.</li>
+          <li>Exports and imports plans as JSON.</li>
+          <li>Each feature was tested in the browser before every release, and I reviewed all <span class="nb">AI-suggested</span> code.</li>
         </ul>
-        <p>The draft is 14 pages so far, and it’s planned as an arXiv preprint (cs.CL).</p>
-        <p class="stack">Natural language processing. 2026, in progress</p>
+        <ul class="tags stack" aria-label="Built with"><li class="logo javascript">JavaScript</li><li class="logo html">HTML</li><li class="logo css">CSS</li><li class="logo json">JSON</li><li class="logo github">GitHub Pages</li></ul>
+        <div class="links">
+          <a class="link roll" href="https://github.com/pranavappecharla" target="_blank" rel="noopener">Find it on GitHub</a>
+        </div>
+      </div>
+      <div class="degree" id="degree">
+        <h4>My own degree plan, as CourseFlow links it</h4>
+        <p>Pick a course to fail it, and the retake pushes back everything that depends on it.</p>
+        <div class="map" id="map" role="group" aria-label="Courses by semester"><svg id="wires" aria-hidden="true"></svg></div>
+        <div class="ruling"><p role="status"><span id="mapSay">Everything passes, and it fits in eight semesters.</span></p><button class="btn" type="button" id="mapReset" hidden>Pass everything</button></div>
+        <p class="note">It assumes every course runs every semester, and it leaves out credit limits.</p>
       </div>
     </div>
-    <form class="cite" id="cite" data-item="Check a citation" data-more="Does the paper exist?">
-      <h4><label for="citeIn">Paste a reference and see if the paper exists</label></h4>
-      <textarea id="citeIn" rows="3" spellcheck="false" autocomplete="off">Vaswani, A., Shazeer, N., &amp; Hinton, G. (2019). Attention is all you need. Advances in Neural Information Processing Systems.</textarea>
-      <div class="asks"><button class="btn pri" id="citeGo" type="submit"><span class="txt">Check it</span></button>
-        <p>Or try <button type="button" class="link" data-ref="Lin, S., Hilton, J., &amp; Evans, O. (2022). TruthfulQA: Measuring how models mimic human falsehoods. Proceedings of ACL.">a good one</button>, <button type="button" class="link" data-ref="Vaswani, A., Shazeer, N., &amp; Hinton, G. (2019). Attention is all you need. Advances in Neural Information Processing Systems.">a mangled one</button> or <button type="button" class="link" data-ref="Whitfield, R., &amp; Okafor, T. (2023). Transparent citation graphs for honest language models. arXiv preprint.">one I made up</button>.</p></div>
-      <div class="proof" id="proof" role="status"></div>
-      <p class="note">The title goes to OpenAlex, a public index of research papers, and nowhere else. This can tell whether a paper exists and whether its details match. It can’t tell whether the paper says what it’s cited for, and only one of the seven detectors in my survey tries to.</p>
-    </form>
   </article>
-
-  <blockquote class="scene" id="scene"><div class="hold">
-    <p><span><span>AI</span> <span>expands</span></span> <span><span>what’s</span> <span>possible.</span></span></p>
-    <p><span><span>Judgment</span> <span>determines</span></span> <span><span>what’s</span> <span>valuable.</span></span></p>
-  </div></blockquote>
+  <!-- No link yet: add the arXiv URL here once the preprint exists. -->
+  <article class="feature" data-item="Detecting the Undetectable" data-more="Survey of LLM citation hallucinations, LaTeX, NLP">
+    <div class="fhead"><h3>Detecting the Undetectable</h3><p>2026, 14-page draft</p></div>
+    <div class="split">
+      <div class="body">
+        <p class="sub">A comparative survey of methods for identifying and correcting LLM citation hallucinations.</p>
+        <ul>
+          <li>Compares fourteen sources, including the audits that measure the problem, seven ways to detect it and two ways to correct it.</li>
+          <li>One detector barely loses accuracy on citations from the wild, going from 96.6% to 94.9%, but its F1 score falls twelve points.</li>
+          <li>When one model could call a link checker while it wrote, its dead citation links fell from 16% to 0.6%.</li>
+          <li>It’s planned as an arXiv preprint (cs.CL). The checker on this page looks references up in OpenAlex.</li>
+        </ul>
+        <ul class="tags stack" aria-label="Built with"><li class="logo javascript">JavaScript</li><li>LaTeX</li><li>OpenAlex API</li></ul>
+      </div>
+      <form class="cite" id="cite">
+        <h4><label for="citeIn">Paste a reference and see if the paper exists</label></h4>
+        <textarea id="citeIn" rows="3" spellcheck="false" autocomplete="off">Vaswani, A., Shazeer, N., &amp; Hinton, G. (2019). Attention is all you need. Advances in Neural Information Processing Systems.</textarea>
+        <div class="asks"><button class="btn pri" id="citeGo" type="submit"><span class="txt">Check it</span></button>
+          <p>Or try <button type="button" class="link" data-ref="Lin, S., Hilton, J., &amp; Evans, O. (2022). TruthfulQA: Measuring how models mimic human falsehoods. Proceedings of ACL.">a good one</button>, <button type="button" class="link" data-ref="Vaswani, A., Shazeer, N., &amp; Hinton, G. (2019). Attention is all you need. Advances in Neural Information Processing Systems.">a mangled one</button> or <button type="button" class="link" data-ref="Whitfield, R., &amp; Okafor, T. (2023). Transparent citation graphs for honest language models. arXiv preprint.">one I made up</button>.</p></div>
+        <div class="proof" id="proof" role="status"></div>
+        <p class="note">The title goes to OpenAlex, a public index of research papers, and nowhere else. A match means the paper exists. It doesn’t mean the paper says what it’s cited for.</p>
+      </form>
+    </div>
+  </article>
 </section>
 
 <!-- ============================================================ EXPERIENCE -->
@@ -487,20 +484,6 @@
     </div>
   </div>
 
-  <div class="rally" id="rally" data-item="Play a rally" data-more="Tennis against the spine">
-    <h3>Keep a rally going</h3>
-    <p>The spine returns everything. Each vertebra rings its own note, so a long rally turns into a tune.</p>
-    <div class="serve">
-      <button class="btn pri" id="serve" type="button"><span class="txt">Serve</span></button>
-      <button class="btn" id="sound" type="button" aria-pressed="false"><span class="txt">Turn the sound on</span></button>
-      <p role="status" id="rallySay">Move the racket with your mouse or the arrow keys.</p>
-    </div>
-    <div class="court" id="court">
-      <div class="form" aria-hidden="true"></div>
-      <b class="tally" id="tally" aria-hidden="true">0</b>
-      <i class="racket" id="racket"></i>
-    </div>
-  </div>
 </section>
 
 <!-- ============================================================ CONTACT -->
